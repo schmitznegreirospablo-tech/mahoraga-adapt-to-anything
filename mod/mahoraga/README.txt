@@ -1,4 +1,4 @@
-Mahoraga: Adapt to Anything - a Noita mod (version 1.4.1)
+Mahoraga: Adapt to Anything - a Noita mod (version 1.5.0)
 
 Mahoraga, the Eight-Handled Wheel, waits in a temple arena carved into the edge wall
 at the far east of the world: cross the desert eastwards until you reach the great
@@ -7,10 +7,10 @@ arena and its own Mahoraga, tougher the further out you go.
 
 - 8000 health, and like the game's own bosses he takes only half damage. His weakest hit deals 50
   damage, everything else in proportion.
-- He adapts to anything: take enough of one kind of damage and his wheel turns and he
-  becomes immune to it. Drowning counts too: he needs air until he adapts to it.
+- He adapts to anything: as soon as he notices a source of harm, his wheel starts turning, and
+  5 seconds later he is immune to it - even if you stopped. He can be adapting to several kinds
+  at once. Drowning counts too: he needs air until he adapts to it.
 - Every adaptation heals him to full, raises his max health by 50% and all his damage by 50%.
-- Fire burns in rapid ticks, so it takes much longer to adapt to (for him and for you).
 - Destructive attacks: Sword of Extermination slashes that cut through everything that
   isn't indestructible, Crushing Leap, Unstoppable Charge, and (below half health) Wheel Pulse.
 - New techniques the wheel teaches him:
@@ -26,8 +26,8 @@ arena and its own Mahoraga, tougher the further out you go.
   (the Electrocute Giant Punch is now a much bigger electric explosion)
 - He adapts to every curse (the sun, the cursed rock, black holes, cursed hits...) and to harmful
   materials (lava, acid, toxic gas...).
-- He adapts to your defenses: when 4 of his attacks in a row leave you unharmed, he studies why
-  and overcomes it (each one is a full adaptation, with healing and doubling):
+- He adapts to your defenses: when he has been attacking you for 5 seconds without hurting you,
+  he studies why and overcomes it (each one is a full adaptation):
   projectile repulsion/slowing fields -> his attacks ignore them
   energy shields                      -> every attack drains your shields
   protections and immunities          -> part of every hit lands as curse damage
@@ -38,8 +38,9 @@ arena and its own Mahoraga, tougher the further out you go.
 - Some adaptations change him too: adapted to projectiles he raises two energy shields
   (like Skoude's); adapted to drowning he swims freely and fast.
 - Rewards (take both): the perks
-  "Adapt to Anything": each kind of harm you keep taking hurts you less: 50%, then 75%, and
-  at the third step you are fully adapted and it can no longer harm you. Drowning included
+  "Adapt to Anything": when a kind of harm hits you, your wheel turns for 5 seconds and then it
+  hurts you less: 50%, then 75%, and at the third step you are fully adapted and it can no
+  longer harm you. Drowning included
   (you hold your breath longer, then no longer need air). Every NEW kind of harm you adapt
   to also makes you stronger: +50% max health and +50% damage on everything you shoot,
   compounding (x1.5, x2.25, x3.38...).
@@ -59,9 +60,18 @@ they can be called again after 30 seconds, keeping their growth.
 
 Escape from Mahoraga (Options > Mod settings, for new games): Mahoraga leaves his arena as your
 run begins and digs straight at you, reaching you in about 10 minutes and never stopping after
-that. You start with only one perk, the Divine Dogs. The chasing Mahoraga has a quarter of the usual
-health and damage. Kill him to end the chase: he drops no perks, but returns to his arena at the
-eastern edge, full strength, and drops them there as usual when beaten.
+that. The chasing Mahoraga has a quarter of the usual health and damage, and takes 50% MORE
+damage instead of half. Kill him to end the chase and win the Wheel of Mahoraga wand (never
+shuffled, -0.1 s cast delay, 0.1 s recharge, 500 mana, 8 slots, holding Formation - trifurcated
+and three Mahoraga's Slash). Then he returns to his arena at the eastern edge, full strength,
+and drops his perks there as usual when beaten.
+
+Starting reward (Options > Mod settings, on by default, any mode): every run starts inside a small
+Fool's gold shrine offering one of three rewards: a tier 6 wand that is never shuffled, a random
+perk or the Divine Dogs perk. Take one and the others and the shrine vanish.
+
+New spell: Mahoraga's Slash, a white slash that cuts through the ground (in his wand, and rarely
+in shops and chests).
 
 Single player. Fan-made boss inspired by Mahoraga from Jujutsu Kaisen by Gege Akutami;
 not affiliated with the series or with Nolla Games. All sprites were drawn for this mod (Mahoraga animated in Aseprite).

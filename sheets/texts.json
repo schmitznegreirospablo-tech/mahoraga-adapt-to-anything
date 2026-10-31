@@ -1,0 +1,22 @@
+﻿{
+    "sheet":  "texts",
+    "notes":  "Other texts of the mod: key (used as $key in the game) and English text.",
+    "columns":  [
+                    "key",
+                    "text"
+                ],
+    "rows":  [
+                 {
+                     "key":  "item_mahoraga_wand",
+                     "text":  "Wheel of Mahoraga"
+                 },
+                 {
+                     "key":  "action_mahoraga_slash",
+                     "text":  "Mahoraga\u0027s Slash"
+                 },
+                 {
+                     "key":  "actiondesc_mahoraga_slash",
+                     "text":  "A white slash of the Sword of Extermination that cuts through the ground."
+                 }
+             ]
+}

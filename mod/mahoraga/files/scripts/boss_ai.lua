@@ -19,6 +19,11 @@ do
 	end
 end
 
+-- Adapting takes time (boss_damage.lua starts the countdowns): adapt to every kind whose countdown is over,
+-- and keep the wheel turning while any is still running.
+mh_tick_adapt_timers( me, function( e, t ) mh_apply_adaptation( e, t, summon and "summon" or "boss" ) end )
+if mh_get( me, "adapt_pending", 0 ) > 0 and now - mh_get( me, "wheel_spin", -1000 ) > 40 then mh_set( me, "wheel_spin", now ) end
+
 local dmc = EntityGetFirstComponent( me, "DamageModelComponent" )
 local hp, max_hp = ComponentGetValue2( dmc, "hp" ), ComponentGetValue2( dmc, "max_hp" )
 local phase = 1
@@ -155,29 +160,22 @@ local function unlocked( a )
 	return mh_get( me, "adapted_" .. a.unlock, 0 ) == 1
 end
 
--- Adapting to defenses: after each attack he checks whether the player lost any health. When world.defense_futile_attacks
--- attacks in a row did nothing, he studies how (defenses sheet). Only the boss, against the player.
+-- Adapting to defenses: while he is attacking the player, he watches their health. If world.defense_futile_seconds
+-- pass from his first attack without the player losing any, he studies how (defenses sheet). Only the boss.
 if not summon then
-	local judge_at = mh_get( me, "judge_at", 0 )
-	if judge_at > 0 and now >= judge_at then
-		mh_set( me, "judge_at", 0 )
-		local pdmc = EntityGetFirstComponent( player, "DamageModelComponent" )
-		if pdmc ~= nil then
-			if ComponentGetValue2( pdmc, "hp" ) >= mh_get( me, "judge_hp", 0 ) - 0.0001 then
-				local futile = mh_get( me, "futile", 0 ) + 1
-				mh_set( me, "futile", futile )
-				if futile >= W.defense_futile_attacks then
-					mh_set( me, "futile", 0 )
-					mh_adapt_to_defense( me, player )
-					return
-				end
-			else
-				mh_set( me, "futile", 0 )
-			end
-		end
+	local pdmc = EntityGetFirstComponent( player, "DamageModelComponent" )
+	if pdmc ~= nil then
+		local php = ComponentGetValue2( pdmc, "hp" )
+		if php < mh_get( me, "seen_player_hp", php ) - 0.0001 then mh_set( me, "futile_since", 0 ) end
+		mh_set( me, "seen_player_hp", php )
 	end
-end
--- Your Mahoraga's blasts can't hurt the player (summon_blast.lua), but fire burns anyone:
+	if ( px - x ) ^ 2 + ( py - y ) ^ 2 > 450 * 450 then mh_set( me, "futile_since", 0 ) end   -- not fighting
+	local since = mh_get( me, "futile_since", 0 )
+	if since > 0 and now - since >= W.defense_futile_seconds * 60 then
+		mh_set( me, "futile_since", 0 )
+		if mh_adapt_to_defense( me, player ) ~= nil then return end
+	end
+end-- Your Mahoraga's blasts can't hurt the player (summon_blast.lua), but fire burns anyone:
 -- he holds back Giant Napalm while the player is inside its fire circle.
 local function safe_for_player( a )
 	if not summon then return true end
@@ -216,9 +214,8 @@ local function start_attack( pick )
 	if phase == 2 then cd = cd * B.phase2_cooldown_mult end
 	if beat_evasion then cd = cd * W.haste_cooldown_mult end
 	if not summon then
-		-- remember the player's health to judge this attack afterwards; adapted to shields, every attack drains them
-		local pdmc = EntityGetFirstComponent( player, "DamageModelComponent" )
-		if pdmc ~= nil then mh_set( me, "judge_hp", ComponentGetValue2( pdmc, "hp" ) ); mh_set( me, "judging", 1 ) end
+		-- the futility clock starts with his first attack since he last hurt the player; adapted to shields, every attack drains them
+		if mh_get( me, "futile_since", 0 ) == 0 then mh_set( me, "futile_since", now ) end
 		if mh_get( me, "defense_shield", 0 ) == 1 then
 			for _, child in ipairs( EntityGetAllChildren( player ) or {} ) do
 				for _, sc in ipairs( EntityGetComponentIncludingDisabled( child, "EnergyShieldComponent" ) or {} ) do
@@ -264,10 +261,6 @@ local sx, sy = x, y - 26
 
 local function finish()
 	mh_set( me, "attack", 0 )
-	if mh_get( me, "judging", 0 ) == 1 then
-		mh_set( me, "judging", 0 )
-		mh_set( me, "judge_at", now + MAHORAGA_WORLD.defense_check_frames )
-	end
 	set_ai( true )
 end
 

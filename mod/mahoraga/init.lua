@@ -1,6 +1,7 @@
 dofile_once("mods/mahoraga/files/scripts/common.lua")
 
 ModLuaFileAppend( "data/scripts/perks/perk_list.lua", "mods/mahoraga/files/scripts/perk_append.lua" )
+ModLuaFileAppend( "data/scripts/gun/gun_actions.lua", "mods/mahoraga/files/scripts/actions_append.lua" )
 
 do
 	local csv = ModTextFileGetContent( "data/translations/common.csv" )
@@ -49,14 +50,19 @@ end
 -- who starts with only the Divine Dogs perk. His chase is a point moving toward the player (globals) until it
 -- gets close; then the real Mahoraga breaks out of the ground near them (boss_ai.lua takes over).
 function OnPlayerSpawned( player )
+	-- once per run: the starting-reward shrine is built a moment later (OnWorldPostUpdate), when the ground is there
+	if GlobalsGetValue( "mahoraga_shrine", "" ) == "" then
+		-- only at the very start of a run (not when an older save without this is loaded)
+		local played = tonumber( StatsGetValue( "playtime" ) or "" ) or ( ( StatsGetValue( "enemies_killed" ) or "0" ) == "0" and 0 or 999 )
+		local fresh = played < 30
+		GlobalsSetValue( "mahoraga_shrine", ( fresh and ModSettingGet( "mahoraga.starting_reward" ) == true ) and "pending" or "off" )
+		GlobalsSetValue( "mahoraga_shrine_at", tostring( GameGetFrameNum() + 30 ) )
+	end
 	if ModSettingGet( "mahoraga.escape_mode" ) ~= true then return end
 	if GlobalsGetValue( "mahoraga_escape", "" ) ~= "" then return end
 	GlobalsSetValue( "mahoraga_escape", "chasing" )
 	GlobalsSetValue( "mahoraga_dead_0", "1" )   -- his arena in this world stays empty: he is the one chasing
 	local px, py = EntityGetTransform( player )
-	dofile_once( "data/scripts/perks/perk.lua" )
-	local perk = perk_spawn( px, py - 10, "MAHORAGA_DIVINE_DOGS", true )
-	if perk ~= nil then perk_pickup( perk, player, "", false, false ) end
 	local left, top, right, bottom = mh_arena_rect( 0 )
 	local cx, cy = ( left + right ) * 0.5, bottom - 20
 	GlobalsSetValue( "mahoraga_chase_x", tostring( cx ) )
@@ -86,6 +92,13 @@ local function mahoraga_escape_update( player )
 			mh_set( boss, "power_mult", pm )
 			local dmc = EntityGetFirstComponent( boss, "DamageModelComponent" )
 			if dmc ~= nil then
+				-- unlike the arena's Mahoraga (half damage taken), the chaser takes extra damage of every kind
+				for _, t in ipairs( MAHORAGA_ADAPT_ORDER ) do
+					local fld = MAHORAGA_ADAPT[t].field
+					if fld ~= "drowning" and fld ~= "material" then
+						ComponentObjectSetValue2( dmc, "damage_multipliers", fld, MAHORAGA_WORLD.escape_damage_taken_mult )
+					end
+				end
 				ComponentSetValue2( dmc, "max_hp", ComponentGetValue2( dmc, "max_hp" ) * pm )
 				ComponentSetValue2( dmc, "hp", ComponentGetValue2( dmc, "hp" ) * pm )
 			end
@@ -119,6 +132,65 @@ local function mahoraga_escape_update( player )
 			GlobalsSetValue( "mahoraga_escape", "chasing" )
 			GamePrint( "Mahoraga lost sight of you... but he is still coming." )
 		end
+	end
+end
+
+-- Starting-reward shrine (setting starting_reward, any mode): a little Fool's gold house built around the player at the
+-- start, holding three rewards: a tier 6 wand that is never shuffled, a random perk and the Divine Dogs perk.
+-- Taking one makes the others and the shrine vanish.
+local SHRINE_W, SHRINE_H, SHRINE_FLOOR = 120, 64, 60   -- size of files/scenes/shrine.png; its floor starts at row 60
+local function shrine_rect()
+	return tonumber( GlobalsGetValue( "mahoraga_shrine_x", "0" ) ), tonumber( GlobalsGetValue( "mahoraga_shrine_y", "0" ) )
+end
+
+local function mahoraga_build_shrine( player )
+	local px, py = EntityGetTransform( player )
+	local left = math.floor( px + MAHORAGA_WORLD.shrine_offset_x )
+	local top = math.floor( py + MAHORAGA_WORLD.shrine_floor_dy - SHRINE_FLOOR )
+	GlobalsSetValue( "mahoraga_shrine_x", tostring( left ) )
+	GlobalsSetValue( "mahoraga_shrine_y", tostring( top ) )
+	LoadPixelScene( "mods/mahoraga/files/scenes/shrine.png", "", left, top, "", true, false, {}, 50, true )
+	EntityLoad( "mods/mahoraga/files/entities/shrine_bg.xml", left + 4, top + 19 )
+	-- the three rewards stand on the glowing pedestals (columns 48, 72 and 96 of the image)
+	dofile_once( "data/scripts/perks/perk.lua" )
+	local fy = top + SHRINE_FLOOR - 8
+	local wand = EntityLoad( "mods/mahoraga/files/entities/wand_t6_unshuffle.xml", left + 48, fy - 4 )
+	local random_perk = perk_spawn_random( left + 72, fy, true )
+	local dog_perk = perk_spawn( left + 96, fy, "MAHORAGA_DIVINE_DOGS", true )
+	for _, e in ipairs( { wand, random_perk, dog_perk } ) do
+		if e ~= nil and e ~= 0 then EntityAddTag( e, "mahoraga_shrine_reward" ) end
+	end
+	GlobalsSetValue( "mahoraga_shrine", "open" )
+	GamePrintImportant( "The Wheel offers a gift", "Choose one: a wand, a random perk or the Divine Dogs." )
+end
+
+local function mahoraga_close_shrine()
+	local rewards = EntityGetWithTag( "mahoraga_shrine_reward" ) or {}
+	for _, e in ipairs( rewards ) do
+		if EntityGetParent( e ) ~= 0 then
+			EntityRemoveTag( e, "mahoraga_shrine_reward" )   -- the chosen wand stays with the player
+		else
+			EntityKill( e )
+		end
+	end
+	for _, e in ipairs( EntityGetWithTag( "mahoraga_shrine_bg" ) or {} ) do EntityKill( e ) end
+	local left, top = shrine_rect()
+	LoadPixelScene( "mods/mahoraga/files/scenes/shrine_clear.png", "", left, top, "", true, false, {}, 50, true )
+	EntityLoad( "data/entities/particles/poof_white_appear.xml", left + SHRINE_W * 0.5, top + SHRINE_FLOOR - 20 )
+	GlobalsSetValue( "mahoraga_shrine", "done" )
+	GamePrint( "The shrine fades away." )
+end
+
+local function mahoraga_shrine_update( player )
+	local state = GlobalsGetValue( "mahoraga_shrine", "" )
+	if state == "pending" and GameGetFrameNum() >= tonumber( GlobalsGetValue( "mahoraga_shrine_at", "0" ) ) then
+		mahoraga_build_shrine( player )
+	elseif state == "open" then
+		-- chosen: the wand went into an inventory, or a perk was taken (perks vanish when picked)
+		local rewards = EntityGetWithTag( "mahoraga_shrine_reward" ) or {}
+		local chosen = #rewards < 3
+		for _, e in ipairs( rewards ) do if EntityGetParent( e ) ~= 0 then chosen = true end end
+		if chosen then mahoraga_close_shrine() end
 	end
 end
 
@@ -183,6 +255,10 @@ function OnWorldPostUpdate()
 	end
 	if frame % 15 ~= 0 then return end
 	if player == nil then return end
+	-- Adapt to Anything: steps whose countdown is over
+	mh_tick_adapt_timers( player, mh_player_adapt_step )
+	local shrine = GlobalsGetValue( "mahoraga_shrine", "" )
+	if shrine == "pending" or shrine == "open" then mahoraga_shrine_update( player ) end
 	if GlobalsGetValue( "mahoraga_escape", "" ) ~= "" then mahoraga_escape_update( player ) end
 	local px, py = EntityGetTransform( player )
 	local n = mh_world_index( px )

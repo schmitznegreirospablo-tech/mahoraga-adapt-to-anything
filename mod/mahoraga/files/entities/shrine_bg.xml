@@ -1,0 +1,5 @@
+<!-- Starting-reward shrine: its back wall with the Wheel of Mahoraga. An entity (not a pixel-scene background) so it can vanish with the shrine. -->
+<Entity name="mahoraga_shrine_bg" tags="mahoraga_shrine_bg">
+	<SpriteComponent image_file="mods/mahoraga/files/gfx/shrine_bg.png" offset_x="0" offset_y="0" z_index="30" emissive="0" />
+	<LightComponent radius="70" r="255" g="210" b="120" offset_x="56" offset_y="20" />
+</Entity>

@@ -7,3 +7,6 @@ tools/*.exe
 # Local scratch
 *.log
 Thumbs.db
+
+# Prompts and notes for other AIs (kept local)
+PROMPT_*.md

@@ -63,8 +63,15 @@ mod_settings =
 	{
 		id = "escape_mode",
 		ui_name = "Escape from Mahoraga (new games)",
-		ui_description = "Mahoraga leaves his arena as your run begins and digs straight toward you. You start with only one perk, the Divine Dogs. Kill him to end the chase and take his perks.",
+		ui_description = "Mahoraga leaves his arena as your run begins and digs straight toward you. Kill him to end the chase and take the Wheel of Mahoraga wand; then he waits in his arena with his perks.",
 		value_default = false,
+		scope = MOD_SETTING_SCOPE_NEW_GAME,
+	},
+	{
+		id = "starting_reward",
+		ui_name = "Starting reward (new games)",
+		ui_description = "A small shrine at the start of every run offers one of: a tier 6 wand that is never shuffled, a random perk or the Divine Dogs perk.",
+		value_default = true,
 		scope = MOD_SETTING_SCOPE_NEW_GAME,
 	},
 }

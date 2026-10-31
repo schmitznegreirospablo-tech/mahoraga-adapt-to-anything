@@ -367,3 +367,98 @@ end
 function mh_is_ally( e, player )
 	return e == player or EntityHasTag( e, "player_unit" ) or EntityHasTag( e, "mahoraga_summon" ) or EntityHasTag( e, "mahoraga_dog" )
 end
+
+-- Adapting takes time: once a kind of harm is noticed, its wheel turns for world.adapt_seconds and then the
+-- adaptation happens, even if the harm stopped. Several kinds can be turning at once.
+-- Returns true when this call started a new countdown.
+function mh_start_adapt_timer( e, t )
+	if mh_get( e, "adapt_at_" .. t, 0 ) > 0 then return false end
+	mh_set( e, "adapt_at_" .. t, GameGetFrameNum() + MAHORAGA_WORLD.adapt_seconds * 60 )
+	mh_set( e, "adapt_pending", mh_get( e, "adapt_pending", 0 ) + 1 )
+	mh_set( e, "wheel_spin", GameGetFrameNum() )
+	return true
+end
+
+-- Calls done( e, t ) for every countdown that has ended.
+function mh_tick_adapt_timers( e, done )
+	if mh_get( e, "adapt_pending", 0 ) <= 0 then return end
+	local now = GameGetFrameNum()
+	for _, t in ipairs( MAHORAGA_ADAPT_ORDER ) do
+		local at = mh_get( e, "adapt_at_" .. t, 0 )
+		if at > 0 and now >= at then
+			mh_set( e, "adapt_at_" .. t, 0 )
+			mh_set( e, "adapt_pending", math.max( 0, mh_get( e, "adapt_pending", 0 ) - 1 ) )
+			done( e, t )
+		end
+	end
+end
+
+-- Adapt to Anything: +50% max HP (healing the added part) and +50% damage on every shot, compounding (x1.5, x2.25...).
+function mahoraga_player_power_up( me )
+	local mult = MAHORAGA_BOSS.mahoraga.player_adapt_power_mult
+	local power = mh_get( me, "padapt_power", 1 ) * mult
+	mh_set( me, "padapt_power", power )
+	local dmc = EntityGetFirstComponent( me, "DamageModelComponent" )
+	if dmc ~= nil then
+		local max_hp, hp = ComponentGetValue2( dmc, "max_hp" ), ComponentGetValue2( dmc, "hp" )
+		ComponentSetValue2( dmc, "max_hp", max_hp * mult )
+		ComponentSetValue2( dmc, "hp", hp + max_hp * ( mult - 1 ) )
+	end
+	-- player_shot.lua scales every projectile the player fires (removed with the perk)
+	if EntityGetFirstComponentIncludingDisabled( me, "LuaComponent", "mahoraga_power" ) == nil then
+		EntityAddComponent2( me, "LuaComponent", {
+			_tags = "mahoraga_adaptation,mahoraga_power,perk_component",
+			script_shot = "mods/mahoraga/files/scripts/player_shot.lua",
+			execute_every_n_frame = -1,
+		} )
+	end
+	GamePrint( string.format( "Your power grows: x%.2f health and damage.", power ) )
+end
+
+-- Adapt to Anything: one step against kind t (50%, then 75%, then immunity at player_max_steps).
+function mh_player_adapt_step( me, t )
+	local row = MAHORAGA_ADAPT[ t ]
+	local steps = mh_get( me, "padapt_steps_" .. t, 0 )
+	if steps >= row.player_max_steps then return end
+	mh_set( me, "padapt_steps_" .. t, steps + 1 )
+	if steps == 0 then mahoraga_player_power_up( me ) end
+	local full = ( steps + 1 ) >= row.player_max_steps
+	local dmc = EntityGetFirstComponent( me, "DamageModelComponent" )
+	if dmc ~= nil then
+		if full and t == "drowning" then
+			ComponentSetValue2( dmc, "air_needed", false )
+		elseif full and t == "material" then
+			ComponentSetValue2( dmc, "materials_damage", false )
+		elseif t == "material" then
+			-- every harmful material hurts less (materials_how_much_damage is a comma list)
+			local amounts = {}
+			for v in string.gmatch( ComponentGetValue2( dmc, "materials_how_much_damage" ) or "", "[^,]+" ) do
+				table.insert( amounts, tostring( ( tonumber( v ) or 0 ) * row.player_step_mult ) )
+			end
+			ComponentSetValue2( dmc, "materials_how_much_damage", table.concat( amounts, "," ) )
+		elseif full then
+			ComponentObjectSetValue2( dmc, "damage_multipliers", row.field, 0 )
+		elseif t == "drowning" then
+			-- less harm when out of air, and the lungs hold more of it
+			ComponentSetValue2( dmc, "air_lack_of_damage", ComponentGetValue2( dmc, "air_lack_of_damage" ) * row.player_step_mult )
+			local lungs = ComponentGetValue2( dmc, "air_in_lungs_max" ) / row.player_step_mult
+			ComponentSetValue2( dmc, "air_in_lungs_max", lungs )
+			ComponentSetValue2( dmc, "air_in_lungs", lungs )
+		else
+			local cur = ComponentObjectGetValue2( dmc, "damage_multipliers", row.field ) or 1
+			ComponentObjectSetValue2( dmc, "damage_multipliers", row.field, cur * row.player_step_mult )
+		end
+	end
+	-- spin the player's wheel (player_wheel.lua reads this)
+	for _, child in ipairs( EntityGetAllChildren( me ) or {} ) do
+		if EntityGetName( child ) == "mahoraga_player_wheel" then mh_set( child, "wheel_spin", GameGetFrameNum() ) end
+	end
+	local x, y = EntityGetTransform( me )
+	GamePlaySound( "data/audio/Desktop/animals.bank", "animals/statue/appear", x, y )
+	if full then
+		GamePrintImportant( "The wheel turns", "You have fully adapted to " .. row.display_name .. ": it can no longer harm you." )
+	else
+		local pct = math.floor( 100 * ( 1 - row.player_step_mult ^ ( steps + 1 ) ) + 0.5 )
+		GamePrint( "The wheel turns: you have adapted to " .. row.display_name .. " (" .. pct .. "% less harm)" )
+	end
+end

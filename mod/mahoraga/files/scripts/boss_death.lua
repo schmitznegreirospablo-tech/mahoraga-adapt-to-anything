@@ -14,6 +14,8 @@ function death( damage_type_bit_field, damage_message, entity_thats_responsible,
 	if mh_get( me, "chaser", 0 ) == 1 then
 		GlobalsSetValue( "mahoraga_escape", "done" )
 		GlobalsSetValue( "mahoraga_dead_" .. tostring( n ), "0" )
+		-- the chase's own reward: the Wheel of Mahoraga wand
+		EntityLoad( "mods/mahoraga/files/entities/wand_mahoraga.xml", x, y - 20 )
 		local gold = MAHORAGA_BOSS.mahoraga.gold_drop
 		for i = 1, math.floor( gold / 200 ) do
 			EntityLoad( "data/entities/items/pickup/goldnugget_200.xml", x - 40 + i * 8, y - 20 )

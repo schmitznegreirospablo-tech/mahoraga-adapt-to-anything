@@ -6,7 +6,7 @@ $root = Split-Path $PSScriptRoot -Parent
 $mod = Join-Path $root 'mod\mahoraga'
 function Sheet($n) { Get-Content (Join-Path $root "sheets\$n.json") -Raw -Encoding UTF8 | ConvertFrom-Json }
 $S = @{}
-foreach ($n in 'boss','attacks','projectiles','adaptation','perks','world','dogs','defenses') { $S[$n] = Sheet $n }
+foreach ($n in 'boss','attacks','projectiles','adaptation','perks','world','dogs','defenses','texts') { $S[$n] = Sheet $n }
 # Mahoraga's sprite animations (sheet drawn in Aseprite: 64x56 frames, 8 per row, one row per animation;
 # feet at x=24 on the last row, so the body keeps the old 32x44 size). name, row, frames, wait, loop, first column.
 # The script replays charge/adapt itself, so only the AI's own animations loop.
@@ -199,6 +199,7 @@ foreach ($p in $S.perks.rows) {
   $tr += "perk_$($p.id.ToLower()),`"$($p.ui_name)`",,,,,,,,,,,,,"
   $tr += "perkdesc_$($p.id.ToLower()),`"$($p.ui_description)`",,,,,,,,,,,,,"
 }
+foreach ($t in $S.texts.rows) { $tr += "$($t.key),`"$($t.text)`",,,,,,,,,,,,," }
 Write-Out (Join-Path $mod 'files\translations.csv') (($tr -join "`n") + "`n")
 
 # projectile rows -> entity XMLs

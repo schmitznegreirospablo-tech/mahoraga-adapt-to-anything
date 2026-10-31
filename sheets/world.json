@@ -143,20 +143,6 @@
                      "detail":  "escape mode: the chasing Mahoraga has this share of the normal health and damage (the one in his arena afterwards is normal)"
                  },
                  {
-                     "id":  "defense_futile_attacks",
-                     "kind":  "number",
-                     "target":  "defense",
-                     "value":  4,
-                     "detail":  "attacks in a row that leave the player unharmed before Mahoraga adapts to their defense"
-                 },
-                 {
-                     "id":  "defense_check_frames",
-                     "kind":  "number",
-                     "target":  "defense",
-                     "value":  45,
-                     "detail":  "frames after an attack ends before he judges whether it hurt"
-                 },
-                 {
                      "id":  "haste_cooldown_mult",
                      "kind":  "number",
                      "target":  "defense",
@@ -176,6 +162,41 @@
                      "target":  "defense",
                      "value":  0.5,
                      "detail":  "adapted to protections: share of each attack\u0027s damage also dealt as curse damage"
+                 },
+                 {
+                     "id":  "adapt_seconds",
+                     "kind":  "number",
+                     "target":  "adapt",
+                     "value":  5,
+                     "detail":  "seconds between noticing a kind of harm (or a defense) and adapting to it"
+                 },
+                 {
+                     "id":  "defense_futile_seconds",
+                     "kind":  "number",
+                     "target":  "defense",
+                     "value":  5,
+                     "detail":  "seconds of attacking without hurting the player before Mahoraga adapts to their defense"
+                 },
+                 {
+                     "id":  "escape_damage_taken_mult",
+                     "kind":  "number",
+                     "target":  "escape",
+                     "value":  1.5,
+                     "detail":  "escape mode: the chasing Mahoraga takes this x damage of every kind (a weakness instead of a defense)"
+                 },
+                 {
+                     "id":  "shrine_offset_x",
+                     "kind":  "number",
+                     "target":  "shrine",
+                     "value":  -24,
+                     "detail":  "starting-reward shrine: left edge relative to the player at the start (the player starts inside it)"
+                 },
+                 {
+                     "id":  "shrine_floor_dy",
+                     "kind":  "number",
+                     "target":  "shrine",
+                     "value":  1,
+                     "detail":  "starting-reward shrine: the top of its floor is this many px below the player\u0027s feet"
                  }
              ]
 }
