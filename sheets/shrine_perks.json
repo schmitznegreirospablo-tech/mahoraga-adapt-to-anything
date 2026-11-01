@@ -1,0 +1,50 @@
+﻿{
+    "sheet":  "shrine_perks",
+    "notes":  "The starting-reward shrine\u0027s \"random perk\" is drawn from these.",
+    "columns":  [
+                    "perk",
+                    "name"
+                ],
+    "rows":  [
+                 {
+                     "perk":  "PROTECTION_FIRE",
+                     "name":  "Fire Immunity"
+                 },
+                 {
+                     "perk":  "PROTECTION_RADIOACTIVITY",
+                     "name":  "Toxic Sludge Immunity"
+                 },
+                 {
+                     "perk":  "PROTECTION_EXPLOSION",
+                     "name":  "Explosion Immunity"
+                 },
+                 {
+                     "perk":  "PROTECTION_MELEE",
+                     "name":  "Melee Immunity"
+                 },
+                 {
+                     "perk":  "PROTECTION_ELECTRICITY",
+                     "name":  "Electricity Immunity"
+                 },
+                 {
+                     "perk":  "PROTECTION_FREEZE",
+                     "name":  "Freezing Immunity"
+                 },
+                 {
+                     "perk":  "EDIT_WANDS_EVERYWHERE",
+                     "name":  "Tinker With Wands Everywhere"
+                 },
+                 {
+                     "perk":  "WAND_EXPERIMENTER",
+                     "name":  "Wand Experimenter"
+                 },
+                 {
+                     "perk":  "REMOVE_FOG_OF_WAR",
+                     "name":  "All-Seeing Eye"
+                 },
+                 {
+                     "perk":  "SHIELD",
+                     "name":  "Permanent Shield"
+                 }
+             ]
+}

@@ -70,7 +70,7 @@ mod_settings =
 	{
 		id = "starting_reward",
 		ui_name = "Starting reward (new games)",
-		ui_description = "A small shrine at the start of every run offers one of: a tier 6 wand that is never shuffled, a random perk or the Divine Dogs perk.",
+		ui_description = "A small shrine at the start of every run offers one of: a wand (tier 3 never shuffled, or tier 4), one of the most useful perks or the Divine Dogs perk.",
 		value_default = true,
 		scope = MOD_SETTING_SCOPE_NEW_GAME,
 	},

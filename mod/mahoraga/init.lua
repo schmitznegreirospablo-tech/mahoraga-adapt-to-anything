@@ -154,8 +154,11 @@ local function mahoraga_build_shrine( player )
 	-- the three rewards stand on the glowing pedestals (columns 48, 72 and 96 of the image)
 	dofile_once( "data/scripts/perks/perk.lua" )
 	local fy = top + SHRINE_FLOOR - 8
-	local wand = EntityLoad( "mods/mahoraga/files/entities/wand_t6_unshuffle.xml", left + 48, fy - 4 )
-	local random_perk = perk_spawn_random( left + 72, fy, true )
+	local wand = EntityLoad( "mods/mahoraga/files/entities/wand_start.xml", left + 48, fy - 4 )
+	-- the "random perk" comes from the most useful ones (shrine_perks sheet)
+	SetRandomSeed( left, top )
+	local pick = MAHORAGA_SHRINE_PERKS_ORDER[ Random( 1, #MAHORAGA_SHRINE_PERKS_ORDER ) ]
+	local random_perk = perk_spawn( left + 72, fy, pick, true )
 	local dog_perk = perk_spawn( left + 96, fy, "MAHORAGA_DIVINE_DOGS", true )
 	for _, e in ipairs( { wand, random_perk, dog_perk } ) do
 		if e ~= nil and e ~= 0 then EntityAddTag( e, "mahoraga_shrine_reward" ) end

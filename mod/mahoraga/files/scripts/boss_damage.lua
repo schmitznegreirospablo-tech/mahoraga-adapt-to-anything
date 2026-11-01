@@ -22,7 +22,7 @@ function damage_received( damage, message, entity_thats_responsible, is_fatal, p
 	if mh_get( me, "adapted_" .. t, 0 ) == 1 or mh_get( me, "adapt_at_" .. t, 0 ) > 0 then return end
 
 	-- he notices a source once boss_trigger_frac of his max HP of it has hit him (fire's rapid ticks count less);
-	-- then his wheel turns for world.adapt_seconds and boss_ai.lua adapts him when it is done
+	-- then his wheel turns for that kind's adapt_seconds and boss_ai.lua adapts him when it is done
 	local row = MAHORAGA_ADAPT[ t ]
 	local dmc = EntityGetFirstComponent( me, "DamageModelComponent" )
 	local max_hp = ComponentGetValue2( dmc, "max_hp" )

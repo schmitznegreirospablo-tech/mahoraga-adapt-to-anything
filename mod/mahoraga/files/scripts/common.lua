@@ -5,6 +5,7 @@ dofile_once("mods/mahoraga/files/generated/projectile_data.lua")
 dofile_once("mods/mahoraga/files/generated/adaptation_data.lua")
 dofile_once("mods/mahoraga/files/generated/world_data.lua")
 dofile_once("mods/mahoraga/files/generated/defense_data.lua")
+dofile_once("mods/mahoraga/files/generated/shrine_data.lua")
 
 -- Per-entity values kept in VariableStorageComponents so they survive save/load.
 function mh_get( entity_id, name, default )
@@ -156,6 +157,14 @@ function mh_player_has_defense( player, d )
 		end
 	end
 	return d.perks == "" and not d.immunity   -- evasion: whatever is left
+end
+
+-- The first defense of the player he has not beaten yet (what he would study next), or nil.
+function mh_next_defense( me, player )
+	for _, id in ipairs( MAHORAGA_DEFENSES_ORDER ) do
+		if mh_get( me, "defense_" .. id, 0 ) == 0 and mh_player_has_defense( player, MAHORAGA_DEFENSES[ id ] ) then return id end
+	end
+	return nil
 end
 
 -- His attacks keep doing nothing: he adapts to the first defense of the player he has not beaten yet.
@@ -368,12 +377,12 @@ function mh_is_ally( e, player )
 	return e == player or EntityHasTag( e, "player_unit" ) or EntityHasTag( e, "mahoraga_summon" ) or EntityHasTag( e, "mahoraga_dog" )
 end
 
--- Adapting takes time: once a kind of harm is noticed, its wheel turns for world.adapt_seconds and then the
+-- Adapting takes time: once a kind of harm is noticed, its wheel turns for its adapt_seconds and then the
 -- adaptation happens, even if the harm stopped. Several kinds can be turning at once.
 -- Returns true when this call started a new countdown.
 function mh_start_adapt_timer( e, t )
 	if mh_get( e, "adapt_at_" .. t, 0 ) > 0 then return false end
-	mh_set( e, "adapt_at_" .. t, GameGetFrameNum() + MAHORAGA_WORLD.adapt_seconds * 60 )
+	mh_set( e, "adapt_at_" .. t, GameGetFrameNum() + MAHORAGA_ADAPT[ t ].adapt_seconds * 60 )
 	mh_set( e, "adapt_pending", mh_get( e, "adapt_pending", 0 ) + 1 )
 	mh_set( e, "wheel_spin", GameGetFrameNum() )
 	return true

@@ -56,7 +56,7 @@
         _enabled="1" 
         execute_on_added="1"
         remove_after_executed="1"
-        script_source_file="mods/mahoraga/files/scripts/wand_t6_unshuffle.lua" 
+        script_source_file="mods/mahoraga/files/scripts/wand_start.lua" 
 	>
     </LuaComponent>
 

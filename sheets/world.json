@@ -164,20 +164,6 @@
                      "detail":  "adapted to protections: share of each attack\u0027s damage also dealt as curse damage"
                  },
                  {
-                     "id":  "adapt_seconds",
-                     "kind":  "number",
-                     "target":  "adapt",
-                     "value":  5,
-                     "detail":  "seconds between noticing a kind of harm (or a defense) and adapting to it"
-                 },
-                 {
-                     "id":  "defense_futile_seconds",
-                     "kind":  "number",
-                     "target":  "defense",
-                     "value":  5,
-                     "detail":  "seconds of attacking without hurting the player before Mahoraga adapts to their defense"
-                 },
-                 {
                      "id":  "escape_damage_taken_mult",
                      "kind":  "number",
                      "target":  "escape",

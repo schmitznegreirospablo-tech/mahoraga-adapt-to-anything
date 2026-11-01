@@ -160,7 +160,7 @@ local function unlocked( a )
 	return mh_get( me, "adapted_" .. a.unlock, 0 ) == 1
 end
 
--- Adapting to defenses: while he is attacking the player, he watches their health. If world.defense_futile_seconds
+-- Adapting to defenses: while he is attacking the player, he watches their health. If the adapt_seconds of the defense he would study next
 -- pass from his first attack without the player losing any, he studies how (defenses sheet). Only the boss.
 if not summon then
 	local pdmc = EntityGetFirstComponent( player, "DamageModelComponent" )
@@ -171,7 +171,8 @@ if not summon then
 	end
 	if ( px - x ) ^ 2 + ( py - y ) ^ 2 > 450 * 450 then mh_set( me, "futile_since", 0 ) end   -- not fighting
 	local since = mh_get( me, "futile_since", 0 )
-	if since > 0 and now - since >= W.defense_futile_seconds * 60 then
+	local next_def = since > 0 and mh_next_defense( me, player ) or nil
+	if next_def ~= nil and now - since >= MAHORAGA_DEFENSES[ next_def ].adapt_seconds * 60 then
 		mh_set( me, "futile_since", 0 )
 		if mh_adapt_to_defense( me, player ) ~= nil then return end
 	end

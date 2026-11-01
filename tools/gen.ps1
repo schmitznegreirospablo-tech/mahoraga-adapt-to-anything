@@ -6,7 +6,7 @@ $root = Split-Path $PSScriptRoot -Parent
 $mod = Join-Path $root 'mod\mahoraga'
 function Sheet($n) { Get-Content (Join-Path $root "sheets\$n.json") -Raw -Encoding UTF8 | ConvertFrom-Json }
 $S = @{}
-foreach ($n in 'boss','attacks','projectiles','adaptation','perks','world','dogs','defenses','texts') { $S[$n] = Sheet $n }
+foreach ($n in 'boss','attacks','projectiles','adaptation','perks','world','dogs','defenses','texts','shrine_perks') { $S[$n] = Sheet $n }
 # Mahoraga's sprite animations (sheet drawn in Aseprite: 64x56 frames, 8 per row, one row per animation;
 # feet at x=24 on the last row, so the body keeps the old 32x44 size). name, row, frames, wait, loop, first column.
 # The script replays charge/adapt itself, so only the AI's own animations loop.
@@ -110,6 +110,7 @@ Write-Out (Join-Path $gen 'world_data.lua') ($hdr + ($wl -join "`n"))
 
 # dog rows -> dog_data.lua + entity XMLs (the Divine Dogs perk)
 Write-Out (Join-Path $gen 'dog_data.lua') ($hdr + (LuaTable 'MAHORAGA_DOGS' $S.dogs 'id'))
+Write-Out (Join-Path $gen 'shrine_data.lua') ($hdr + (LuaTable 'MAHORAGA_SHRINE_PERKS' $S.shrine_perks 'perk'))
 Write-Out (Join-Path $gen 'defense_data.lua') ($hdr + (LuaTable 'MAHORAGA_DEFENSES' $S.defenses 'id'))
 foreach ($d in $S.dogs.rows) {
   $rgb = $d.light_rgb -split ','

@@ -1,13 +1,14 @@
 ﻿{
     "sheet":  "defenses",
-    "notes":  "When he has been attacking for world.defense_futile_seconds without the player losing health, Mahoraga studies how: the first row the player has (any of perks picked, or immunity = a full Adapt to Anything immunity) and he has not adapted to yet. evasion has no perks: it is what is left when nothing else explains it. Each one is a full adaptation (heal, x2 health and damage). counter: untag = his projectiles lose the \"projectile\" tag that repulsion/slowing fields look for; break_shield = every attack empties the player\u0027s energy shields; pierce = his damage also comes as curse damage (world.pierce_curse_frac); sense = he no longer needs to see the player; haste = shorter cooldowns and faster projectiles.",
+    "notes":  "When he has been attacking for the adapt_seconds of the defense he would study next without the player losing health, Mahoraga studies how: the first row the player has (any of perks picked, or immunity = a full Adapt to Anything immunity) and he has not adapted to yet. evasion has no perks: it is what is left when nothing else explains it. Each one is a full adaptation (heal, x2 health and damage). counter: untag = his projectiles lose the \"projectile\" tag that repulsion/slowing fields look for; break_shield = every attack empties the player\u0027s energy shields; pierce = his damage also comes as curse damage (world.pierce_curse_frac); sense = he no longer needs to see the player; haste = shorter cooldowns and faster projectiles.",
     "columns":  [
                     "id",
                     "display_name",
                     "perks",
                     "immunity",
                     "counter",
-                    "message"
+                    "message",
+                    "adapt_seconds"
                 ],
     "rows":  [
                  {
@@ -16,7 +17,8 @@
                      "perks":  "PROJECTILE_REPULSION,PROJECTILE_REPULSION_SECTOR,PROJECTILE_SLOW_FIELD",
                      "immunity":  false,
                      "counter":  "untag",
-                     "message":  "Your fields no longer push or slow his attacks."
+                     "message":  "Your fields no longer push or slow his attacks.",
+                     "adapt_seconds":  8
                  },
                  {
                      "id":  "shield",
@@ -24,7 +26,8 @@
                      "perks":  "SHIELD",
                      "immunity":  false,
                      "counter":  "break_shield",
-                     "message":  "Every blow now shatters your shield."
+                     "message":  "Every blow now shatters your shield.",
+                     "adapt_seconds":  6
                  },
                  {
                      "id":  "protections",
@@ -32,7 +35,8 @@
                      "perks":  "PROTECTION_FIRE,PROTECTION_RADIOACTIVITY,PROTECTION_EXPLOSION,PROTECTION_MELEE,PROTECTION_ELECTRICITY,PROTECTION_FREEZE",
                      "immunity":  true,
                      "counter":  "pierce",
-                     "message":  "His attacks now pierce protections with cursed power."
+                     "message":  "His attacks now pierce protections with cursed power.",
+                     "adapt_seconds":  10
                  },
                  {
                      "id":  "invisibility",
@@ -40,7 +44,8 @@
                      "perks":  "INVISIBILITY",
                      "immunity":  false,
                      "counter":  "sense",
-                     "message":  "He no longer needs to see you."
+                     "message":  "He no longer needs to see you.",
+                     "adapt_seconds":  6
                  },
                  {
                      "id":  "evasion",
@@ -48,7 +53,8 @@
                      "perks":  "",
                      "immunity":  false,
                      "counter":  "haste",
-                     "message":  "He strikes faster, and his attacks fly faster."
+                     "message":  "He strikes faster, and his attacks fly faster.",
+                     "adapt_seconds":  5
                  }
              ]
 }

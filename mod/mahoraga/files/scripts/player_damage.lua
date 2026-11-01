@@ -1,7 +1,7 @@
 dofile_once("mods/mahoraga/files/scripts/common.lua")
 
 -- Adapt to Anything: a hit of a kind the player has not fully adapted to starts its countdown
--- (world.adapt_seconds); when it ends, the player takes one step (mh_player_adapt_step, run from init.lua).
+-- (its adapt_seconds); when it ends, the player takes one step (mh_player_adapt_step, run from init.lua).
 function damage_received( damage, message, entity_thats_responsible, is_fatal, projectile_thats_responsible )
 	if damage <= 0 then return end
 	local me = GetUpdatedEntityID()
