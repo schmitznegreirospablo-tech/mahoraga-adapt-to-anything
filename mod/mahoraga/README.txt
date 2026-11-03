@@ -1,4 +1,4 @@
-Mahoraga: Adapt to Anything - a Noita mod (version 1.5.1)
+Mahoraga: Adapt to Anything - a Noita mod (version 1.5.2)
 
 Mahoraga, the Eight-Handled Wheel, waits in a temple arena carved into the edge wall
 at the far east of the world: cross the desert eastwards until you reach the great
@@ -70,6 +70,10 @@ Starting reward (Options > Mod settings, on by default, any mode): every run sta
 Fool's gold shrine offering one of three rewards: a wand (tier 3 that is never shuffled, or half the time a
 tier 4 that shuffles), one of the most useful perks (an immunity, Tinker With Wands Everywhere,
 Wand Experimenter, All-Seeing Eye or Permanent Shield) or the Divine Dogs perk. Take one and the others and the shrine vanish.
+
+Balance (Options > Mod settings, changes apply right away, even mid-fight): sliders for the arena
+Mahoraga's health and damage, the escape chaser's health and damage (-80% to +200% each) and every
+Mahoraga's adaptation time (-90% to +200%). 0% = the normal values.
 
 New spell: Mahoraga's Slash, a white slash that cuts through the ground (in his wand, and rarely
 in shops and chests).

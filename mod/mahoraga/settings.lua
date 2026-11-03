@@ -41,6 +41,21 @@ function mahoraga_setting_key( mod_id, gui, in_main_menu, im_id, setting )
 	mod_setting_tooltip( mod_id, gui, in_main_menu, setting )
 end
 
+-- A percent slider in steps of 5 (the balance sliders): 0 = unchanged, -80 = x0.2, +200 = x3.
+function mahoraga_setting_percent( mod_id, gui, in_main_menu, im_id, setting )
+	local id = mod_setting_get_id( mod_id, setting )
+	local value = tonumber( ModSettingGetNextValue( id ) ) or setting.value_default
+	local value_new = GuiSlider( gui, im_id, mod_setting_group_x_offset, 0, setting.ui_name, value, setting.value_min, setting.value_max, setting.value_default, 1, " $0%", 80 )
+	value_new = math.floor( value_new / 5 + 0.5 ) * 5
+	if value_new ~= value then ModSettingSetNextValue( id, value_new, false ) end
+	mod_setting_tooltip( mod_id, gui, in_main_menu, setting )
+end
+
+local function balance_slider( id, name, description, min )
+	return { id = id, ui_name = name, ui_description = description, value_default = 0, value_min = min, value_max = 200,
+		scope = MOD_SETTING_SCOPE_RUNTIME, ui_fn = mahoraga_setting_percent }
+end
+
 mod_settings_version = 1
 mod_settings =
 {
@@ -73,6 +88,18 @@ mod_settings =
 		ui_description = "A small shrine at the start of every run offers one of: a wand (tier 3 never shuffled, or tier 4), one of the most useful perks or the Divine Dogs perk.",
 		value_default = true,
 		scope = MOD_SETTING_SCOPE_NEW_GAME,
+	},
+	{
+		category_id = "balance",
+		ui_name = "Balance (applies right away, even mid-fight)",
+		ui_description = "Make Mahoraga stronger or weaker. 0% = the mod's normal values.",
+		settings = {
+			balance_slider( "arena_hp", "Arena Mahoraga health", "Health of the Mahoraga in his arena (and in the parallel worlds' arenas).", -80 ),
+			balance_slider( "arena_damage", "Arena Mahoraga damage", "Damage of every attack of the Mahoraga in his arena.", -80 ),
+			balance_slider( "escape_hp", "Escape Mahoraga health", "Health of the Mahoraga that chases you in Escape mode.", -80 ),
+			balance_slider( "escape_damage", "Escape Mahoraga damage", "Damage of every attack of the Mahoraga that chases you in Escape mode.", -80 ),
+			balance_slider( "adapt_time", "Mahoraga adaptation time", "How long every Mahoraga (arena, escape and your summon) takes to adapt to a kind of harm or to your defenses. Your Adapt to Anything perk keeps its own times.", -90 ),
+		},
 	},
 }
 

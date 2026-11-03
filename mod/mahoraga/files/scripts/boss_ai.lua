@@ -25,6 +25,28 @@ mh_tick_adapt_timers( me, function( e, t ) mh_apply_adaptation( e, t, summon and
 if mh_get( me, "adapt_pending", 0 ) > 0 and now - mh_get( me, "wheel_spin", -1000 ) > 40 then mh_set( me, "wheel_spin", now ) end
 
 local dmc = EntityGetFirstComponent( me, "DamageModelComponent" )
+
+-- Balance sliders (Mod settings) take effect right away: his health is rescaled whenever its slider moves,
+-- and his contact damage follows the damage slider (every other attack reads mh_power when it fires).
+if not summon and now % 10 == 0 then
+	local want, applied = mh_balance( me, "hp" ), mh_get( me, "hp_factor", 1 )
+	if math.abs( want - applied ) > 0.001 then
+		local r = want / applied
+		ComponentSetValue2( dmc, "max_hp", ComponentGetValue2( dmc, "max_hp" ) * r )
+		ComponentSetValue2( dmc, "hp", ComponentGetValue2( dmc, "hp" ) * r )
+		mh_set( me, "hp_factor", want )
+	end
+	local dmg = mh_balance( me, "damage" )
+	if math.abs( dmg - mh_get( me, "damage_factor", 1 ) ) > 0.001 then
+		mh_set( me, "damage_factor", dmg )
+		local ai = EntityGetFirstComponentIncludingDisabled( me, "AnimalAIComponent" )
+		if ai ~= nil then
+			ComponentSetValue2( ai, "attack_melee_damage_min", B.contact_damage * mh_power( me ) )
+			ComponentSetValue2( ai, "attack_melee_damage_max", B.contact_damage * mh_power( me ) )
+		end
+	end
+end
+
 local hp, max_hp = ComponentGetValue2( dmc, "hp" ), ComponentGetValue2( dmc, "max_hp" )
 local phase = 1
 if hp < max_hp * B.phase2_hp_frac then phase = 2 end
@@ -172,7 +194,7 @@ if not summon then
 	if ( px - x ) ^ 2 + ( py - y ) ^ 2 > 450 * 450 then mh_set( me, "futile_since", 0 ) end   -- not fighting
 	local since = mh_get( me, "futile_since", 0 )
 	local next_def = since > 0 and mh_next_defense( me, player ) or nil
-	if next_def ~= nil and now - since >= MAHORAGA_DEFENSES[ next_def ].adapt_seconds * 60 then
+	if next_def ~= nil and now - since >= MAHORAGA_DEFENSES[ next_def ].adapt_seconds * 60 * mh_adapt_time_factor( me ) then
 		mh_set( me, "futile_since", 0 )
 		if mh_adapt_to_defense( me, player ) ~= nil then return end
 	end

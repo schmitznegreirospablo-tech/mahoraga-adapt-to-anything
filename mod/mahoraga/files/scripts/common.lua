@@ -81,10 +81,21 @@ function mh_damage_type( message, projectile_id, victim )
 	return nil
 end
 -- How hard Mahoraga hits: every damage value in the sheets x damage_scale, doubled (adapt_damage_mult) per adaptation,
--- x his own power_mult (escape mode's chaser: world.escape_power_mult).
+-- x his own power_mult (escape mode's chaser: world.escape_power_mult) x the damage balance slider (Mod settings).
 function mh_power( boss )
 	local B = MAHORAGA_BOSS.mahoraga
-	return B.damage_scale * B.adapt_damage_mult ^ mh_get( boss, "adapt_count", 0 ) * mh_get( boss, "power_mult", 1 )
+	return B.damage_scale * B.adapt_damage_mult ^ mh_get( boss, "adapt_count", 0 ) * mh_get( boss, "power_mult", 1 ) * mh_balance( boss, "damage" )
+end
+
+-- Balance sliders (Mod settings, changeable mid-run): a percent change, -80 = x0.2, +200 = x3.
+function mh_setting_factor( id )
+	return 1 + ( tonumber( ModSettingGet( "mahoraga." .. id ) ) or 0 ) / 100
+end
+
+-- The arena's or the escape chaser's slider for "hp" or "damage"; your summoned Mahoraga has none.
+function mh_balance( boss, what )
+	if mh_get( boss, "summon", 0 ) == 1 then return 1 end
+	return mh_setting_factor( ( mh_get( boss, "chaser", 0 ) == 1 and "escape_" or "arena_" ) .. what )
 end
 
 function mh_is_summon( e ) return mh_get( e, "summon", 0 ) == 1 end
@@ -377,12 +388,18 @@ function mh_is_ally( e, player )
 	return e == player or EntityHasTag( e, "player_unit" ) or EntityHasTag( e, "mahoraga_summon" ) or EntityHasTag( e, "mahoraga_dog" )
 end
 
+-- Mahoraga's adaptation times x the adaptation time slider (Mod settings); the player's perk keeps its own times.
+function mh_adapt_time_factor( e )
+	if EntityHasTag( e, "player_unit" ) then return 1 end
+	return mh_setting_factor( "adapt_time" )
+end
+
 -- Adapting takes time: once a kind of harm is noticed, its wheel turns for its adapt_seconds and then the
 -- adaptation happens, even if the harm stopped. Several kinds can be turning at once.
 -- Returns true when this call started a new countdown.
 function mh_start_adapt_timer( e, t )
 	if mh_get( e, "adapt_at_" .. t, 0 ) > 0 then return false end
-	mh_set( e, "adapt_at_" .. t, GameGetFrameNum() + MAHORAGA_ADAPT[ t ].adapt_seconds * 60 )
+	mh_set( e, "adapt_at_" .. t, GameGetFrameNum() + MAHORAGA_ADAPT[ t ].adapt_seconds * 60 * mh_adapt_time_factor( e ) )
 	mh_set( e, "adapt_pending", mh_get( e, "adapt_pending", 0 ) + 1 )
 	mh_set( e, "wheel_spin", GameGetFrameNum() )
 	return true
