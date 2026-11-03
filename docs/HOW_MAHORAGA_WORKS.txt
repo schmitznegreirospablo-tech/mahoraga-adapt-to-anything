@@ -1,0 +1,639 @@
+===============================================================================
+                            HOW MAHORAGA WORKS
+              Mahoraga: Adapt to Anything - a Noita mod (v1.5.2)
+===============================================================================
+
+This guide explains everything the boss can do. It covers how his adaptation
+works step by step and what happens inside the code. It is written for players
+and for anyone who wants to suggest changes, so no programming knowledge is
+needed.
+
+All numbers are the DEFAULT values, at 0% on every balance slider. They are for
+the ARENA Mahoraga BEFORE he has adapted to anything.
+Noita runs at 60 frames per second, so 60 frames = 1 second.
+"px" = pixels (distance in the game world).
+
+
+CONTENTS
+  1. The idea in one paragraph
+  2. His base stats
+  3. Everything he can do
+  4. How adaptation works, exactly
+  5. How it works inside (simplified)
+  6. Escape from Mahoraga (game mode)
+  7. The rewards
+  8. Other parts of the mod
+  9. Known gaps and open questions
+
+
+===============================================================================
+ 1. THE IDEA IN ONE PARAGRAPH
+===============================================================================
+
+Mahoraga waits in a temple at the eastern edge of the world. Every time
+something hurts him, he "reads" what kind of harm it was: fire, explosions,
+slicing, drowning, curses and so on. After a short delay, his wheel turns and
+he becomes IMMUNE to that kind of harm forever. Each turn of the wheel also:
+
+  - heals him completely;
+  - makes him 50% stronger: max health x1.5 and all damage x1.5, compounding;
+  - for some kinds of harm, teaches him a new attack.
+
+If his attacks keep failing because of your defenses (shields, protection
+perks, dodging...), he studies those too.
+
+The only way to win is to use many different kinds of damage and finish him
+before he has adapted to all of them.
+
+
+===============================================================================
+ 2. HIS BASE STATS
+===============================================================================
+
+  Health ............ 8,000 HP
+                      In parallel worlds: +50% for each world away from the
+                      main one
+  Damage taken ...... 50% of every kind (like Noita's own bosses)
+                      Kinds he has adapted to: 0%
+  Air ............... he can drown until he adapts to drowning
+  Contact damage .... 100 HP when he touches you, about every 0.7 s
+  Gold on death ..... 2,000
+  Reward on death ... two perks: Adapt to Anything and Summon Mahoraga
+  Phase 2 ........... below 50% health: cooldowns x0.6, and he gains
+                      Wheel Pulse
+
+HOW STRONG HE GETS
+Every adaptation multiplies his health and damage by 1.5. There are 15 kinds of
+harm and 5 defenses, so his wheel can turn at most 20 times.
+
+    Adaptations    Multiplier    Max health
+    -----------    ----------    -------------
+         0            x1             8,000
+         1            x1.5          12,000
+         2            x2.25         18,000
+         3            x3.4          27,000
+         5            x7.6          60,750
+        10            x57.7       ~461,000
+        20            x3,325      ~26.6 million   (everything)
+
+Phase 2 depends on his CURRENT health. Each adaptation heals him fully, so it
+can put him back into phase 1.
+
+
+===============================================================================
+ 3. EVERYTHING HE CAN DO
+===============================================================================
+
+Damage values are per hit, at base strength (no adaptations yet).
+
+-------------------------------------------------------------------------------
+ 3.1 ATTACKS HE KNOWS FROM THE START
+-------------------------------------------------------------------------------
+
+SWORD OF EXTERMINATION
+  What:     3 slashes in a fan aimed at you. They fly through walls and cut
+            the ground.
+  Damage:   175 (slicing) each
+  Cooldown: 1.5 s       Range: 0-260 px
+
+CRUSHING LEAP
+  What:     Leaps at you and lands with a blast, plus 8 shards thrown upward.
+  Damage:   blast 200 (explosion); each shard 62 (melee) + 75 (explosion)
+  Cooldown: 3 s         Range: 40-220 px
+
+UNSTOPPABLE CHARGE
+  What:     Dashes at you, leaving 12 small blasts along the way.
+  Damage:   50 (explosion) each blast
+  Cooldown: 4 s         Range: 80-400 px
+
+WHEEL PULSE  (phase 2 only)
+  What:     2 rings of 16 golden orbs in every direction.
+  Damage:   62 (holy) + 37 (explosion) each
+  Cooldown: 3.3 s       Range: 0-400 px
+
+CONTACT
+  What:     Touching him hurts.
+  Damage:   100 (melee), about every 0.7 s
+
+-------------------------------------------------------------------------------
+ 3.2 ATTACKS HE LEARNS BY ADAPTING
+-------------------------------------------------------------------------------
+Each one unlocks the moment he adapts to the thing in brackets.
+
+GIANT SLASH  [melee]
+  One huge slash, 4x size, carving a tunnel through the terrain.
+  Damage: 375 (slicing)                                      Cooldown: 5 s
+
+GIANT NAPALM  [fire]
+  Lobs a giant fireball at your position, which leaves a circle of fire.
+  Damage: 50 (fire) + 37 (explosion), plus burning           Cooldown: 7 s
+
+GIANT NUKE  [explosions]
+  Glows for 1.25 s ("RUN!"), then a huge explosion centered on himself
+  (170 px radius).
+  Damage: 400 (explosion)                                    Cooldown: 15 s
+
+ELECTROCUTE GIANT PUNCH  [electricity]
+  A punch in front of him: everything within 80 px is shocked and stunned.
+  Damage: 200 (electricity) + 37 (explosion)                 Cooldown: 4 s
+
+HOLY SHOWER  [holy]
+  Holy lances fall around you for 60 SECONDS, 2 every 0.2 s, while he keeps
+  using his other attacks.
+  Damage: 100 (holy) + 25 (explosion) each lance             Cooldown: 90 s
+
+WORLD CUTTING SLASH  [slicing]
+  12 waves of 3 enormous white cuts at random angles around you, over 3 s.
+  They cut through terrain.
+  Damage: 175 (slicing) each cut                             Cooldown: 10 s
+
+OMEGA BLACK HOLE  [curses]
+  A giant black hole hangs above his head for 10 s. It pulls things in and
+  eats terrain.
+  Damage: curse damage every frame near its center (very high: around
+          1,000 HP per second at base strength)              Cooldown: 25 s
+
+EARTHQUAKE  [heavy impacts]
+  6 shockwaves, one every 0.5 s. The ground cracks, and everything standing
+  within 240 px of him is hit.
+  Damage: 187 (impact) per wave                              Cooldown: 11 s
+
+MAGMA TORRENT  [harmful materials]
+  Lobs 3 molten rocks around you, which leave lava behind.
+  Damage: 75 (fire) + 50 (explosion) each                    Cooldown: 8 s
+
+PHANTOM STEP  [defense: your evasion]
+  Vanishes and reappears just behind you, then fires 3 slashes.
+  Damage: 87 (slicing) each (half damage)                    Cooldown: 5 s
+
+CURSED WHEEL  [defense: protections]
+  3 rings of 12 slow purple orbs.
+  Damage: 75 (curse) + 25 (explosion) each                   Cooldown: 7 s
+
+-------------------------------------------------------------------------------
+ 3.3 PASSIVE GIFTS FROM ADAPTATIONS
+-------------------------------------------------------------------------------
+  Projectiles ....... two energy shields around him (like Skoude's)
+  Drowning .......... swims straight at you in water, with no drag and no
+                      currents
+  Everything else ... only the immunity, plus the usual heal and x1.5
+
+-------------------------------------------------------------------------------
+ 3.4 COUNTERS TO YOUR DEFENSES
+-------------------------------------------------------------------------------
+  Projectile fields ......... your repulsion/slowing fields can no longer push
+                              or slow his attacks
+  Energy shields ............ every attack he starts empties your shields
+  Protections/immunities .... half of every attack's damage is added again as
+                              CURSE damage, which no protection perk blocks;
+                              he also learns Cursed Wheel
+  Invisibility .............. heal and x1.5 only (see section 9)
+  Your evasion .............. cooldowns x0.7, projectiles 30% faster;
+                              he also learns Phantom Step
+
+
+===============================================================================
+ 4. HOW ADAPTATION WORKS, EXACTLY
+===============================================================================
+
+-------------------------------------------------------------------------------
+ 4.1 ADAPTING TO A KIND OF HARM
+-------------------------------------------------------------------------------
+
+STEP 1 - You hit him.
+  Noita tells the mod how much damage was done and gives a label for it
+  (see section 5.2).
+
+STEP 2 - He identifies the kind of harm. There are 15 kinds:
+  projectiles, explosions, fire, electricity, ice, slicing, melee, drilling,
+  toxic sludge, poison, curses, holy, heavy impacts, drowning, and harmful
+  materials.
+
+STEP 3 - He fills a "notice" bar for that kind.
+  Every hit adds (damage / his max health) to that kind's bar.
+  Two kinds count differently:
+    - Fire arrives as many tiny burn ticks, so it counts x0.4.
+    - Harmful materials (lava, acid...) come in very small amounts, so they
+      count x15.
+
+STEP 4 - When the bar reaches 0.5% of his max health, he notices it.
+  At 8,000 HP that is about 40 HP of that kind. The message
+  "Mahoraga's wheel begins to turn: fire..." appears, and his wheel starts
+  spinning.
+
+STEP 5 - A timer starts for that kind. Harder kinds take longer:
+
+     3 s ... melee
+     4 s ... projectiles, slicing, heavy impacts
+     5 s ... fire, ice, drilling
+     6 s ... explosions, electricity, poison
+     7 s ... toxic sludge, harmful materials
+     8 s ... drowning
+    10 s ... curses
+    12 s ... holy
+
+STEP 6 - During the timer he STILL takes that damage. This is your window.
+  Several timers can run at the same time, so hitting him with fire and
+  electricity together starts both.
+
+STEP 7 - When the timer ends, he adapts, even if you stopped hitting him with
+that kind:
+  - That damage now does 0 to him. For drowning, he no longer needs air.
+    For harmful materials, materials no longer hurt him.
+  - He heals to full, and his health and damage are multiplied by 1.5.
+  - If that kind unlocks an attack, he announces it:
+    "Mahoraga learns Giant Napalm".
+
+Once a kind has started its timer or been adapted to, more hits of that kind
+do nothing to the process.
+
+-------------------------------------------------------------------------------
+ 4.2 ADAPTING TO YOUR DEFENSES
+-------------------------------------------------------------------------------
+Sometimes he can't hurt you at all because of a defense. He notices that too.
+
+  1. A "futility clock" starts with his first attack after the last time he
+     hurt you.
+
+  2. The clock RESETS whenever you lose any health, and whenever you are more
+     than 450 px away (not really fighting).
+
+  3. He looks for the FIRST defense in this list that you have and that he
+     hasn't beaten yet. The clock must reach that defense's time:
+
+     #  Defense              How he knows you have it                    Time
+     -  -------------------  ------------------------------------------  ----
+     1  Projectile fields    perks: Projectile Repulsion Field,           8 s
+                             Repulsion Sector, Slow Field
+     2  Energy shields       perk: Permanent Shield                       6 s
+     3  Protections and      any immunity perk (fire, toxic, explosion,  10 s
+        immunities           melee, electricity, freeze), or a full
+                             immunity from Adapt to Anything
+     4  Invisibility         perk: Invisibility                           6 s
+     5  Your evasion         nothing else explains it, so you must be     5 s
+                             dodging
+
+  4. When the time is up, he adapts to that defense: a wheel turn (heal and
+     x1.5) plus the counter from section 3.4.
+
+Only the enemy Mahoraga does this. Your summoned Mahoraga does not adapt to
+defenses.
+
+-------------------------------------------------------------------------------
+ 4.3 A WORKED EXAMPLE
+-------------------------------------------------------------------------------
+  - You open with a fire wand.
+  - After about 100 HP of fire (fire counts x0.4, so 40 / 0.4), the message
+    "Mahoraga's wheel begins to turn: fire..." appears.
+  - You keep burning him for 5 more seconds.
+  - Then the wheel turns. He becomes immune to fire, heals to 12,000 HP and
+    hits 1.5x harder. He announces "Mahoraga learns Giant Napalm".
+  - You switch to explosives. Around 60 HP of explosions later his wheel spins
+    again. After 6 s he becomes immune to explosions, heals to 18,000 HP and
+    learns Giant Nuke.
+
+THE LESSON: each kind of damage gives you a few seconds of real damage.
+Prepare many kinds and switch between them.
+
+
+===============================================================================
+ 5. HOW IT WORKS INSIDE (SIMPLIFIED)
+===============================================================================
+
+-------------------------------------------------------------------------------
+ 5.1 THE PIECES
+-------------------------------------------------------------------------------
+In Noita, every creature is an ENTITY. An entity is a bag of COMPONENTS: small
+blocks of data and behavior. Mahoraga's main parts are:
+
+  HEALTH COMPONENT (DamageModelComponent)
+    His health, and a damage multiplier for each kind of harm
+    (0.5 at the start, 0 when adapted).
+
+  VANILLA WALKING AI (AnimalAIComponent)
+    Walking, jumping and his touch damage, using Noita's own creature brain.
+
+  boss_ai.lua
+    His real brain. It runs EVERY FRAME: attacks, adaptation timers, defense
+    watching, escape chasing, swimming, the balance sliders.
+
+  boss_damage.lua
+    Runs EVERY TIME HE IS HURT. It reads the hit and fills the notice bars.
+
+  boss_death.lua
+    Runs WHEN HE DIES: rewards, gold, ending the escape chase.
+
+  MEMORY SLOTS (VariableStorageComponent)
+    Small named numbers stored on him, such as:
+      adapted_fire = 1
+      adapt_count  = 3
+      adapt_at_holy = <the frame when the holy timer ends>
+    They are saved with the game, so a save/load doesn't reset his progress.
+
+All the numbers in this guide live in DATA SHEETS (sheets/*.json): one row per
+attack, projectile, kind of harm, defense and so on. A generator script
+(tools/gen.ps1) turns the sheets into the game files.
+MOST BALANCE CHANGES ARE JUST A NUMBER IN A SHEET.
+
+-------------------------------------------------------------------------------
+ 5.2 HOW HE "READS" A HIT
+-------------------------------------------------------------------------------
+When something damages him, Noita calls boss_damage.lua with three things: the
+amount, a MESSAGE describing the damage, and sometimes the PROJECTILE that
+caused it. He decides the kind of harm in this order:
+
+  1. THE MESSAGE. Usually it is a label like $damage_fire or
+     $damage_explosion, which maps straight to a kind.
+
+  2. ALIASES. Some damage sources use their own label instead. Most curse
+     sources do (the Sun, the Dark Sun, the Omega Black Hole, the Holy
+     Mountain curse...). A list of aliases maps them to the right kind.
+
+  3. MATERIALS. Labels that start with $mat_ (a material's name) mean harmful
+     materials.
+
+  4. THE PROJECTILE. If the label is unknown, he looks at the projectile that
+     hit him. He takes its STRONGEST damage type (plain projectile damage,
+     fire, slicing...).
+
+  5. THE LAST RESORT. He checks whether the game dealt him material damage or
+     physics-impact damage this very frame.
+
+  6. IF NOTHING MATCHES, the hit is ignored for adaptation, and the game log
+     records it as "[mahoraga] unknown damage message". This makes new cases
+     easy to find and add.
+
+Damage he deals to himself is ignored, except drowning.
+
+-------------------------------------------------------------------------------
+ 5.3 HOW HE DECIDES WHAT TO DO (EVERY FRAME)
+-------------------------------------------------------------------------------
+   1. WHEEL ANIMATION
+      The wheel above his head spins while any adaptation timer is running.
+
+   2. TIMERS
+      Any adaptation timer that has finished is applied (section 4.1, step 7).
+
+   3. BALANCE SLIDERS
+      If you moved a slider in Mod settings, his health is rescaled (he keeps
+      the same health percentage) and his touch damage is updated.
+
+   4. PHASE
+      Is he below 50% health?
+
+   5. TARGET
+      The enemy Mahoraga targets the player. A summoned Mahoraga targets the
+      nearest enemy within 450 px. With no enemy around, it teleports back to
+      you if it is far away.
+
+   6. ESCAPE CHASE
+      In escape mode, if he is far from you, he runs straight at you, digging
+      through everything (section 6).
+
+   7. SWIMMING
+      If he has adapted to drowning and he is in liquid, he swims straight at
+      his target.
+
+   8. DEFENSE WATCH
+      He updates the futility clock (section 4.2).
+
+   9. HOLY SHOWER
+      If it is active, he drops this frame's lances.
+
+  10. ATTACK CHOICE
+      Three times per second, he picks an attack. EVERY condition must be
+      true:
+        - it is unlocked;
+        - it is allowed in his current phase;
+        - you are within its range;
+        - its cooldown is over;
+        - you are within 450 px.
+      He picks RANDOMLY among the attacks that pass. There is no favorite
+      move.
+
+  11. ATTACK EXECUTION
+      He switches off the vanilla walking AI, faces you and plays a WIND-UP.
+      The wind-up is the telegraph: he stands still with the sword pulled
+      back, and big attacks show a warning text. Then the attack's BEHAVIOR
+      runs:
+
+        fan_at_target ..... projectiles in a fan aimed at where you stood when
+                            he started (Sword of Extermination, Giant Slash)
+        leap_then_blast ... jumps toward you; on landing, a blast plus a fan
+                            of shards (Crushing Leap)
+        dash_digging ...... fast dash in your direction, leaving blasts
+                            (Unstoppable Charge)
+        ring .............. rings of projectiles in every direction
+                            (Wheel Pulse, Cursed Wheel)
+        lob_at_target ..... throws in an arc that lands on your position
+                            (Giant Napalm, Magma Torrent)
+        blast_at_self ..... a blast on himself or just in front of him
+                            (Giant Nuke, Electrocute Giant Punch)
+        rain .............. starts a long rain that runs in the background
+                            (Holy Shower)
+        cut_storm ......... waves of huge cuts at random angles around you
+                            (World Cutting Slash)
+        hold_above ........ a still black hole above his head
+                            (Omega Black Hole)
+        earthquake ........ shockwaves hitting everything on the ground near
+                            him (Earthquake)
+        blink_strike ...... teleports behind you and fires (Phantom Step)
+
+  12. WHEN THE ATTACK ENDS
+      The vanilla AI is switched back on, so he walks and jumps toward you
+      again.
+
+DAMAGE FORMULA
+  every hit he deals = sheet value
+                       x 25    (Noita's internal unit)
+                       x 5     (damage_scale)
+                       x 1.5   per adaptation
+                       x 0.25  if he is the escape chaser
+                       x the damage slider
+
+HOW TO DODGE
+  Attacks aim at WHERE YOU WERE WHEN THE WIND-UP STARTED. Moving during his
+  wind-up is how you dodge.
+
+-------------------------------------------------------------------------------
+ 5.4 ADAPTING, IN CODE TERMS
+-------------------------------------------------------------------------------
+  NOTICING
+    boss_damage.lua adds to progress_<kind>. When it reaches the threshold,
+    it calls mh_start_adapt_timer, which stores
+    adapt_at_<kind> = now + adapt time.
+
+  ADAPTING
+    Every frame, mh_tick_adapt_timers checks those times. When one has passed,
+    mh_apply_adaptation runs. It:
+      - sets that kind's damage multiplier to 0 (or switches off air or
+        material damage);
+      - gives the passive gift;
+      - calls mh_wheel_turn: +1 adaptation, full heal, x1.5 health, damage
+        recalculated;
+      - announces any newly unlocked attack.
+
+  UNLOCKING ATTACKS
+    This needs no extra code. Each attack in the sheet has an "unlock" column
+    (for example "fire" or "defense:evasion"). The attack chooser only allows
+    it once he has adapted to that.
+
+
+===============================================================================
+ 6. ESCAPE FROM MAHORAGA (GAME MODE)
+===============================================================================
+An option in Mod settings, for new games.
+
+  THE CHASE
+    When the run begins, Mahoraga leaves his arena and digs toward you. He
+    reaches you in about 10 MINUTES (an invisible point moving toward you).
+    Every 30 s a message tells you how far away he is.
+
+  WHEN HE FINDS YOU
+    He bursts out of the ground about 600 px away. While he is far, he runs
+    straight at you through any terrain. Within 300 px he fights normally.
+
+  THE CHASER IS WEAKER
+    - 25% of the usual health and damage.
+    - He takes 150% damage of every kind, instead of 50%.
+    - He still adapts normally.
+
+  KILLING HIM ends the chase. He drops 2,000 gold and the WHEEL OF MAHORAGA
+  wand:
+    - never shuffles;
+    - -0.1 s cast delay, 0.1 s recharge;
+    - 500 mana that recharges at 200 per second;
+    - 8 slots, holding Formation - Trifurcated + 3x Mahoraga's Slash.
+
+  AFTERWARDS
+    He waits in his arena at full strength, with the usual perk rewards.
+
+  The Divine Dogs perk is in the normal perk pool in this mode.
+
+
+===============================================================================
+ 7. THE REWARDS (WHAT MAHORAGA GIVES THE PLAYER)
+===============================================================================
+
+ADAPT TO ANYTHING (perk)
+  You adapt like he does, in steps.
+
+  Starting a step:
+    Any hit of a kind you haven't fully adapted to starts that kind's timer,
+    with the same times as his.
+
+  The steps:
+    Step 1 ... that damage x0.5
+               The first step of each new kind also gives +50% max health
+               and +50% damage on everything you shoot (compounding).
+    Step 2 ... x0.25
+    Step 3 ... immune
+
+  Special cases:
+    Drowning ........... steps lower the damage and give you bigger lungs;
+                         the last step means you no longer need air.
+    Harmful materials .. steps lower all material damage; the last step makes
+                         materials harmless.
+
+  Your perk is NOT affected by the adaptation time slider.
+
+SUMMON MAHORAGA (perk)
+  - Press your key (default G) to call your own Mahoraga. Press it again to
+    send him away.
+  - He fights everything except you, your other summons and the Divine Dogs.
+  - His blasts can't hurt you, and he won't throw Giant Napalm while you're
+    inside its fire.
+  - He COPIES YOUR ADAPTATIONS. Every kind you have taken at least one step
+    in becomes a full adaptation for him, with the heal, x1.5 and the attacks
+    it unlocks.
+  - He can also adapt on his own when he is hit.
+  - He teleports back to you if he is more than 260 px away with nothing to
+    fight.
+
+
+===============================================================================
+ 8. OTHER PARTS OF THE MOD
+===============================================================================
+
+DIVINE DOGS (perk, key H)
+  Phase 1 ... a white dog that bites and dashes to claw enemies.
+  Phase 2 ... after 25 kills (or any boss kill), the black dog joins.
+              Both have double health and bite damage.
+  Phase 3 ... after another 25 kills, they merge into TOTALITY: one big dog
+              with 5x the base stats.
+  When every dog has died, you wait 30 s before you can call them again.
+
+STARTING REWARD SHRINE (on by default, any mode)
+  Every new run starts inside a small fool's-gold shrine. Pick ONE of three
+  rewards; the other two and the shrine disappear.
+    - A wand: tier 3 that never shuffles, or half the time a tier 4 that
+      shuffles.
+    - A random useful perk: one of the six immunities, Tinker With Wands
+      Everywhere, Wand Experimenter, All-Seeing Eye or Permanent Shield.
+    - The Divine Dogs perk.
+
+MAHORAGA'S SLASH (spell)
+  A white slash that cuts through the ground. It comes in his wand, and
+  rarely appears in shops and chests.
+
+MOD SETTINGS
+  Summon Mahoraga key ........ click it, then press any key
+  Divine Dogs key ............ click it, then press any key
+  Escape from Mahoraga ....... the game mode above (new games)
+  Starting reward ............ the shrine (new games)
+
+  BALANCE (applies right away, even mid-fight):
+  Arena health / damage ...... -80% to +200%
+  Escape health / damage ..... -80% to +200%, on top of the chaser's 25%
+  Adaptation time ............ -90% to +200%. Changes every adapt time above
+                               (enemy and summoned Mahoraga, not your perk)
+
+
+===============================================================================
+ 9. KNOWN GAPS AND OPEN QUESTIONS (GOOD TOPICS FOR FEEDBACK)
+===============================================================================
+
+  * INVISIBILITY COUNTER
+    The message says "He no longer needs to see you". In practice his own
+    attacks always aim at your real position, so invisibility never stopped
+    them. Adapting to it only gives the heal and x1.5.
+    Should it give something unique?
+
+  * PHASE 2 RESETS
+    Every adaptation heals him fully, so he often drops back to phase 1.
+
+  * GROWTH CURVE
+    x1.5 per adaptation compounds fast: about x58 after 10.
+    Is that too punishing, or the point of the fight?
+
+  * RANDOM ATTACK CHOICE
+    He doesn't favor attacks that suit the situation.
+    Should he prefer, for example, Earthquake when you stand on the ground?
+
+  * KINDS WITHOUT A NEW ATTACK
+    Ice, drilling, toxic sludge and poison give only immunity.
+    Ideas for attacks they could unlock are welcome.
+
+  * OMEGA BLACK HOLE
+    It is extremely strong up close. It is meant as a "get away from him"
+    moment.
+
+  * UNKNOWN DAMAGE LABELS
+    If you find damage he doesn't adapt to, it is probably an unknown label.
+    The game log line "[mahoraga] unknown damage message: ..." names it.
+
+WHERE TO CHANGE THINGS
+  Attack damage, size, speed ................ sheets/projectiles.json
+  Attack cooldowns, ranges, unlocks, wind-up  sheets/attacks.json
+  Adaptation times, thresholds, aliases ..... sheets/adaptation.json
+  Defense order, times, counters ............ sheets/defenses.json
+  Health, damage scale, growth .............. sheets/boss.json
+  Escape mode, dogs, shrine numbers ......... sheets/world.json,
+                                              sheets/dogs.json
+  Behavior logic ............................ mod/mahoraga/files/scripts/
+                                              boss_ai.lua and common.lua
+
+-------------------------------------------------------------------------------
+Fan-made, inspired by Jujutsu Kaisen by Gege Akutami.
+Not affiliated with the series or with Nolla Games.
+-------------------------------------------------------------------------------
