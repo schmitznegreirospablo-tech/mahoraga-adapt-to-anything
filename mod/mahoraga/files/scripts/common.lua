@@ -288,6 +288,23 @@ function mh_arena_rect( n )
 	return left, top, left + 352, top + 208
 end
 
+-- Mahoraga appears at x, y (the summoning treasure, summon_item.lua). n = the world whose arena the treasure came
+-- from: stronger in every parallel world further from the main one.
+function mahoraga_spawn_boss_at( x, y, n )
+	local boss = EntityLoad( "mods/mahoraga/files/entities/mahoraga.xml", x, y )
+	mh_set( boss, "world", n )
+	local extra = math.abs( n ) * MAHORAGA_BOSS.mahoraga.hp_per_extra_world
+	if extra > 0 then
+		local dmc = EntityGetFirstComponent( boss, "DamageModelComponent" )
+		local hp = MAHORAGA_BOSS.mahoraga.hp * ( 1 + extra )
+		ComponentSetValue2( dmc, "max_hp", hp )
+		ComponentSetValue2( dmc, "hp", hp )
+	end
+	GamePrintImportant( "$animal_mahoraga", MAHORAGA_BOSS.mahoraga.intro_message )
+	GamePlaySound( "data/audio/Desktop/event_cues.bank", "event_cues/orb_distant_monster/create", x, y )
+	return boss
+end
+
 function mh_player()
 	local p = EntityGetWithTag( "player_unit" )
 	if p ~= nil and #p > 0 then return p[1] end

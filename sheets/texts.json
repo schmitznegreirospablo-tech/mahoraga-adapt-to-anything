@@ -17,6 +17,14 @@
                  {
                      "key":  "actiondesc_mahoraga_slash",
                      "text":  "A white slash of the Sword of Extermination that cuts through the ground."
+                 },
+                 {
+                     "key":  "item_mahoraga_treasure",
+                     "text":  "Treasure of the Eight-Handled Wheel"
+                 },
+                 {
+                     "key":  "itemdesc_mahoraga_treasure",
+                     "text":  "With this treasure, I summon... Throw it where you want to face Mahoraga."
                  }
              ]
 }

@@ -1,0 +1,5 @@
+<!-- 2.0: the stone pedestal in Mahoraga's arena that holds the summoning treasure (decoration; stays after it is taken). -->
+<Entity name="mahoraga_pedestal" tags="mahoraga_pedestal">
+	<SpriteComponent image_file="mods/mahoraga/files/gfx/pedestal.png" offset_x="12" offset_y="16" z_index="20" />
+	<LightComponent radius="50" r="255" g="210" b="120" offset_y="-18" />
+</Entity>

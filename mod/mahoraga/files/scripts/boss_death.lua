@@ -24,7 +24,8 @@ function death( damage_type_bit_field, damage_message, entity_thats_responsible,
 		GamePlaySound( "data/audio/Desktop/event_cues.bank", "event_cues/heart_fullhp/create", x, y )
 		return
 	end
-	-- every reward perk side by side; taking one leaves the others (reward_perk is a comma list)
+	-- every reward perk side by side where he fell (he can be summoned anywhere); taking one leaves the others
+	rx, ry = x, y - 10
 	local perks = {}
 	for id in string.gmatch( MAHORAGA_BOSS.mahoraga.reward_perk, "[^,]+" ) do table.insert( perks, id ) end
 	for i, id in ipairs( perks ) do

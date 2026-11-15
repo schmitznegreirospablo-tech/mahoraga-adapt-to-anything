@@ -1,0 +1,17 @@
+<!-- 2.0: the summoning treasure. It waits on a pedestal in Mahoraga's arena; throw it where you want to fight him
+     (summon_item.lua). Built like vanilla runestones (data/entities/items/pickup/runestones/runestone_base.xml). -->
+<Entity name="mahoraga_summon_item" tags="teleportable_NOT,item_physics,item_pickup,mahoraga_summon_item">
+	<PhysicsBodyComponent _tags="enabled_in_world" uid="1" allow_sleep="1" angular_damping="0" fixed_rotation="0" is_bullet="1"
+		linear_damping="0" auto_clean="0" on_death_leave_physics_body="0" hax_fix_going_through_ground="1" />
+	<PhysicsImageShapeComponent body_id="1" centered="1" image_file="mods/mahoraga/files/gfx/summon_item.png" material="gold_box2d" />
+	<PhysicsThrowableComponent max_throw_speed="180" throw_force_coeff="1.5" />
+	<CameraBoundComponent max_count="50" distance="1000" />
+	<LightComponent _tags="enabled_in_world" radius="40" r="255" g="210" b="120" />
+	<LuaComponent _tags="enabled_in_world" script_throw_item="mods/mahoraga/files/scripts/summon_item.lua" execute_every_n_frame="-1" />
+	<LuaComponent script_item_picked_up="mods/mahoraga/files/scripts/summon_item.lua" execute_every_n_frame="-1" />
+	<LuaComponent _tags="enabled_in_world" script_source_file="mods/mahoraga/files/scripts/summon_item.lua" execute_every_n_frame="10" />
+	<ItemComponent _tags="enabled_in_world" item_name="$item_mahoraga_treasure" max_child_items="0" is_pickable="1" is_equipable_forced="1"
+		ui_sprite="mods/mahoraga/files/gfx/summon_item.png" ui_description="$itemdesc_mahoraga_treasure" preferred_inventory="QUICK" />
+	<UIInfoComponent _tags="enabled_in_world" name="$item_mahoraga_treasure" />
+	<AbilityComponent ui_name="$item_mahoraga_treasure" throw_as_item="1"><gun_config deck_capacity="0" /></AbilityComponent>
+</Entity>

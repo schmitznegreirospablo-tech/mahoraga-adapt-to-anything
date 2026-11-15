@@ -28,22 +28,15 @@ local function boss_present( cx, cy )
 	return found ~= nil and #found > 0
 end
 
-function mahoraga_spawn_boss( n )
+-- 2.0: the arena holds a pedestal with the summoning treasure instead of Mahoraga himself (summon_item.lua
+-- calls mahoraga_spawn_boss_at, in common.lua, where the treasure lands).
+local function mahoraga_place_pedestal( n )
 	local left, top, right, bottom = mh_arena_rect( n )
-	local x, y = right - 70, bottom - 14
-	local boss = EntityLoad( "mods/mahoraga/files/entities/mahoraga.xml", x, y )
-	mh_set( boss, "world", n )
-	-- stronger in every parallel world further from the main one
-	local extra = math.abs( n ) * MAHORAGA_BOSS.mahoraga.hp_per_extra_world
-	if extra > 0 then
-		local dmc = EntityGetFirstComponent( boss, "DamageModelComponent" )
-		local hp = MAHORAGA_BOSS.mahoraga.hp * ( 1 + extra )
-		ComponentSetValue2( dmc, "max_hp", hp )
-		ComponentSetValue2( dmc, "hp", hp )
-	end
-	GamePrintImportant( "$animal_mahoraga", MAHORAGA_BOSS.mahoraga.intro_message )
-	GamePlaySound( "data/audio/Desktop/event_cues.bank", "event_cues/orb_distant_monster/create", x, y )
-	return boss
+	local x, y = ( left + right ) * 0.5, bottom - 14
+	EntityLoad( "mods/mahoraga/files/entities/pedestal.xml", x, y )
+	local item = EntityLoad( "mods/mahoraga/files/entities/summon_item.xml", x, y - 24 )
+	mh_set( item, "world", n )
+	GlobalsSetValue( "mahoraga_item_" .. tostring( n ), "1" )
 end
 
 -- Escape mode (Mod settings, new games): Mahoraga leaves his arena at the start and digs his way to the player,
@@ -278,8 +271,9 @@ function OnWorldPostUpdate()
 	end
 	local inset = MAHORAGA_WORLD.boss_trigger_inset
 	if px > left + inset and px < right and py > top and py < bottom then
-		if GlobalsGetValue( dead_key( n ), "0" ) ~= "1" and not boss_present( cx, cy ) then
-			mahoraga_spawn_boss( n )
+		-- once per arena; a Mahoraga already waiting there (saves from before 2.0) is left alone
+		if GlobalsGetValue( dead_key( n ), "0" ) ~= "1" and GlobalsGetValue( "mahoraga_item_" .. tostring( n ), "0" ) ~= "1" and not boss_present( cx, cy ) then
+			mahoraga_place_pedestal( n )
 		end
 	end
 end
