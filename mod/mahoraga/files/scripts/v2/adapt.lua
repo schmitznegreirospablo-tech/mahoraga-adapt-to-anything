@@ -2,6 +2,7 @@
 -- applied, its message is shown and Mahoraga heals fully (mh_wheel_turn). Works for the boss, the summon and the player.
 -- Entity vars: v2_pending = "key=frame" lines, v2_done = ";key;key;".
 dofile_once("mods/mahoraga/files/scripts/v2/keys.lua")
+dofile_once("mods/mahoraga/files/scripts/v2/pieces.lua")
 
 function mh2_pending_encode( t )
 	local lines = {}
