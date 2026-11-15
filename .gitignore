@@ -10,3 +10,6 @@ Thumbs.db
 
 # Prompts and notes for other AIs (kept local)
 PROMPT_*.md
+
+# Plan execution scratch (superpowers)
+.superpowers/
