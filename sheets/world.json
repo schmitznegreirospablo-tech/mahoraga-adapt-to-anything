@@ -183,6 +183,69 @@
                      "target":  "shrine",
                      "value":  1,
                      "detail":  "starting-reward shrine: the top of its floor is this many px below the player\u0027s feet"
+                 },
+                 {
+                     "id":  "v2_flee_distance",
+                     "kind":  "number",
+                     "target":  "v2",
+                     "value":  300,
+                     "detail":  "adaptive mode: the player counts as fleeing farther than this (px) ..."
+                 },
+                 {
+                     "id":  "v2_flee_seconds",
+                     "kind":  "number",
+                     "target":  "v2",
+                     "value":  3,
+                     "detail":  "... while getting farther away for this many seconds"
+                 },
+                 {
+                     "id":  "v2_stuck_seconds",
+                     "kind":  "number",
+                     "target":  "v2",
+                     "value":  3,
+                     "detail":  "adaptive mode: he counts as trapped after this many seconds of trying to reach his target ..."
+                 },
+                 {
+                     "id":  "v2_stuck_px",
+                     "kind":  "number",
+                     "target":  "v2",
+                     "value":  8,
+                     "detail":  "... while moving less than this many px"
+                 },
+                 {
+                     "id":  "v2_immune_check_frames",
+                     "kind":  "number",
+                     "target":  "v2",
+                     "value":  45,
+                     "detail":  "adaptive mode: frames after an attack starts to see whether a protected target lost health"
+                 },
+                 {
+                     "id":  "v2_effect_seconds",
+                     "kind":  "number",
+                     "target":  "v2",
+                     "value":  4,
+                     "detail":  "adaptive mode: adapt time for a status effect without its own row"
+                 },
+                 {
+                     "id":  "v2_copy_max",
+                     "kind":  "number",
+                     "target":  "v2",
+                     "value":  6,
+                     "detail":  "adaptive mode: how many of the player\u0027s spells he can copy"
+                 },
+                 {
+                     "id":  "v2_copy_never",
+                     "kind":  "list",
+                     "target":  "v2",
+                     "value":  "data/entities/projectiles/deck/black_hole_giga.xml,data/entities/projectiles/deck/white_hole_giga.xml,data/entities/projectiles/deck/nuke.xml,data/entities/projectiles/deck/nuke_giga.xml,data/entities/projectiles/deck/all_nukes.xml,data/entities/projectiles/deck/chaos_polymorph_field.xml,data/entities/projectiles/deck/mass_polymorph.xml,data/entities/projectiles/deck/polymorph_field.xml,data/entities/projectiles/deck/summon_portal.xml,data/entities/projectiles/deck/summon_portal_teleport.xml,data/entities/projectiles/deck/super_teleport_cast.xml,data/entities/projectiles/deck/swapper.xml,data/entities/projectiles/deck/teleport_cast.xml,data/entities/projectiles/deck/teleport_projectile.xml,data/entities/projectiles/deck/teleport_projectile_closer.xml,data/entities/projectiles/deck/teleport_projectile_short.xml,data/entities/projectiles/deck/teleport_projectile_static.xml,data/entities/projectiles/deck/teleportation_field.xml,data/entities/projectiles/deck/tentacle_portal.xml,data/entities/projectiles/deck/meteor_rain.xml,data/entities/projectiles/deck/worm_rain.xml,data/entities/projectiles/deck/death_cross_big.xml",
+                     "detail":  "adaptive mode: spells he never copies (world-destroying, teleports, polymorph, summons)"
+                 },
+                 {
+                     "id":  "v2_ignore_effects",
+                     "kind":  "list",
+                     "target":  "v2",
+                     "value":  "ABILITY_ACTIONS_MATERIALIZED,BERSERK,BLOODY,BREATH_UNDERWATER,CRITICAL_HIT_BOOST,CUSTOM,CUSTOM_RAGDOLL_ENTITY,DAMAGE_MULTIPLIER,DISINTEGRATED,EDIT_WANDS_EVERYWHERE,EXPLODING_CORPSE,EXPLODING_CORPSE_SHOTS,EXTRA_MONEY,EXTRA_MONEY_TRICK_KILL,FARTS,FASTER_LEVITATION,FROZEN_SPEED_UP,GLOBAL_GORE,HEALING_BLOOD,HOVER_BOOST,INTERNAL_FIRE,INTERNAL_ICE,INVISIBILITY,IRON_STOMACH,KNOCKBACK_IMMUNITY,LEVITATION,LOW_HP_DAMAGE_BOOST,MANA_REGENERATION,MELEE_COUNTER,MOVEMENT_FASTER,NONE,NO_DAMAGE_FLASH,NO_SLIME_SLOWDOWN,NO_WAND_EDITING,ON_FIRE,POLYMORPH_CESSATION,PROJECTILE_HOMING,PROTECTION_ALL,PROTECTION_DURING_TELEPORT,PROTECTION_ELECTRICITY,PROTECTION_EXPLOSION,PROTECTION_FIRE,PROTECTION_FOOD_POISONING,PROTECTION_FREEZE,PROTECTION_MELEE,PROTECTION_POLYMORPH,PROTECTION_RADIOACTIVITY,RAINBOW_FARTS,REGENERATION,REMOVE_FOG_OF_WAR,RESPAWN,SAVING_GRACE,STAINLESS_ARMOUR,STAINS_DROP_FASTER,STUN_PROTECTION_ELECTRICITY,STUN_PROTECTION_FREEZE,TELEPATHY,WET,WORM_DETRACTOR",
+                     "detail":  "adaptive mode: harmless or helpful status effects that are not a problem to adapt to"
                  }
              ]
 }

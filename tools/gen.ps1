@@ -6,7 +6,7 @@ $root = Split-Path $PSScriptRoot -Parent
 $mod = Join-Path $root 'mod\mahoraga'
 function Sheet($n) { Get-Content (Join-Path $root "sheets\$n.json") -Raw -Encoding UTF8 | ConvertFrom-Json }
 $S = @{}
-foreach ($n in 'boss','attacks','projectiles','adaptation','perks','world','dogs','defenses','texts','shrine_perks') { $S[$n] = Sheet $n }
+foreach ($n in 'boss','attacks','projectiles','adaptation','perks','world','dogs','defenses','texts','shrine_perks','adaptations_v2') { $S[$n] = Sheet $n }
 # Mahoraga's sprite animations (sheet drawn in Aseprite: 64x56 frames, 8 per row, one row per animation;
 # feet at x=24 on the last row, so the body keeps the old 32x44 size). name, row, frames, wait, loop, first column.
 # The script replays charge/adapt itself, so only the AI's own animations loop.
@@ -33,7 +33,7 @@ foreach ($n in $S.Keys) {
   }
 }
 # empty strings are allowed only where a column means "none"
-$allowEmpty = @{ 'projectiles' = @('sprite','explosion_sprite','load_entities','cell_material'); 'attacks' = @('unlock','warning'); 'adaptation' = @('aliases'); 'defenses' = @('perks') }
+$allowEmpty = @{ 'projectiles' = @('sprite','explosion_sprite','load_entities','cell_material'); 'attacks' = @('unlock','warning'); 'adaptation' = @('aliases'); 'defenses' = @('perks'); 'adaptations_v2' = @('player_pieces') }
 foreach ($n in $S.Keys) { foreach ($row in $S[$n].rows) { foreach ($col in $S[$n].columns) {
   if ($row.$col -is [string] -and $row.$col -eq '' -and -not ($allowEmpty[$n] -contains $col)) { $problems.Add("$n/$($row.($S[$n].columns[0])): '$col' is blank") }
 }}}
@@ -75,6 +75,54 @@ foreach ($p in $S.projectiles.rows) { if ($p.generate -eq 0) { CheckFile "projec
 foreach ($p in $S.perks.rows) { CheckFile "perks/$($p.id)" $p.ui_icon; CheckFile "perks/$($p.id)" $p.perk_icon }
 foreach ($d in $S.dogs.rows) { CheckFile "dogs/$($d.id)" $d.sprite }
 foreach ($w in $S.world.rows) { if ($w.kind -eq 'pixel_scene') { CheckFile "world/$($w.id)" $w.target } }
+# adaptive mode (2.0): keys, pieces and their arguments, checked against the game's own perks and status effects
+$pieceIds = 'immune','immune_material','immune_effect','enemy_perk','player_perk','speed','jump','fly','heavy','dig','blink_chase','gills','shields','strip_protection','counter','attack','copy'
+function ParsePieces($s) {
+  foreach ($part in ($s -split ';')) {
+    if (-not $part) { continue }
+    $i = $part.IndexOf(':')
+    if ($i -lt 0) { @{ id = $part; arg = '' } } else { @{ id = $part.Substring(0, $i); arg = $part.Substring($i + 1) } }
+  }
+}
+$attackIds = $S.attacks.rows | ForEach-Object { $_.id }
+$vanillaPerks = @{}
+foreach ($blk in ((Get-Content (Join-Path $root 'vanilla\data\scripts\perks\perk_list.lua') -Raw) -split '(?=\bid\s*=\s*")')) {
+  if ($blk -match '^id\s*=\s*"([A-Z0-9_]+)"') { $pid_ = $Matches[1]; $vanillaPerks[$pid_] = ($blk -match 'usable_by_enemies\s*=\s*true') }
+}
+$effects = @{}
+foreach ($f in Get-ChildItem (Join-Path $root 'vanilla\data\entities\misc') -Recurse -Filter '*.xml') {
+  foreach ($m in [regex]::Matches((Get-Content $f.FullName -Raw), 'effect="([A-Z_]+)"')) { $effects[$m.Groups[1].Value] = $true }
+}
+$seenKeys = @{}
+foreach ($r in $S.adaptations_v2.rows) {
+  $o = "adaptations_v2/$($r.key)"
+  if ($seenKeys[$r.key]) { $problems.Add("${o}: duplicate key") }; $seenKeys[$r.key] = $true
+  if (-not ($r.adapt_seconds -gt 0)) { $problems.Add("${o}: adapt_seconds must be above 0") }
+  if ($r.key -match '^damage:projectile:(.+)$') { CheckFile $o $Matches[1] }
+  elseif ($r.key -match '^damage:material:[a-z0-9_]+$') { }
+  elseif ($r.key -match '^damage:(.+)$') { if ($adaptTypes -notcontains $Matches[1]) { $problems.Add("${o}: '$($Matches[1])' is not an adaptation type") } }
+  elseif ($r.key -match '^effect:(.+)$') { if (-not $effects[$Matches[1]]) { $problems.Add("${o}: '$($Matches[1])' is not a status effect of the game") } }
+  elseif ($r.key -match '^defense:(.+)$') { if ($defenseIds -notcontains $Matches[1]) { $problems.Add("${o}: '$($Matches[1])' is not a defense") } }
+  elseif ($r.key -notmatch '^situation:(flee|stuck|immune_target)$') { $problems.Add("${o}: unknown kind of key") }
+  foreach ($pc in @(ParsePieces $r.pieces) + @(ParsePieces $r.player_pieces)) {
+    $a = $pc.arg
+    switch ($pc.id) {
+      'immune' { if ($fields -notcontains $a) { $problems.Add("${o}: immune '$a' is not a damage field") } }
+      'immune_effect' { if (-not $effects[$a]) { $problems.Add("${o}: immune_effect '$a' is not a status effect of the game") } }
+      'immune_material' { if (-not $a) { $problems.Add("${o}: immune_material needs a material") } }
+      'enemy_perk' { if (-not $vanillaPerks.ContainsKey($a)) { $problems.Add("${o}: enemy_perk '$a' is not a perk of the game") } elseif (-not $vanillaPerks[$a]) { $problems.Add("${o}: perk '$a' can't be given to enemies") } }
+      'player_perk' { if (-not $vanillaPerks.ContainsKey($a)) { $problems.Add("${o}: player_perk '$a' is not a perk of the game") } }
+      'counter' { if (@('untag','break_shield','pierce','haste') -notcontains $a) { $problems.Add("${o}: counter '$a' unknown") } }
+      'attack' { if ($attackIds -notcontains $a) { $problems.Add("${o}: attack '$a' not in attacks") } }
+      { $_ -in 'speed','jump','blink_chase' } { $num = 0.0; if (-not [double]::TryParse($a, [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$num)) { $problems.Add("${o}: $($pc.id) needs a number") } }
+      default { if ($pieceIds -notcontains $pc.id) { $problems.Add("${o}: piece '$($pc.id)' has no implementation") } }
+    }
+  }
+}
+foreach ($w in $S.world.rows) {
+  if ($w.id -eq 'v2_copy_never') { foreach ($f in ($w.value -split ',')) { CheckFile "world/$($w.id)" $f } }
+  if ($w.id -eq 'v2_ignore_effects') { foreach ($e in ($w.value -split ',')) { if (-not $effects[$e]) { $problems.Add("world/v2_ignore_effects: '$e' is not a status effect of the game") } } }
+}
 if ($problems.Count) { "PREFLIGHT: $($problems.Count) problem(s)"; $problems; exit 1 }
 "PREFLIGHT: clean ($(($S.Values | ForEach-Object { $_.rows.Count } | Measure-Object -Sum).Sum) rows)"
 if ($PreflightOnly) { exit 0 }
@@ -104,9 +152,20 @@ Write-Out (Join-Path $gen 'projectile_data.lua') ($hdr + (LuaTable 'MAHORAGA_PRO
 Write-Out (Join-Path $gen 'adaptation_data.lua') ($hdr + (LuaTable 'MAHORAGA_ADAPT' $S.adaptation 'type'))
 $world = @{}; foreach ($w in $S.world.rows) { $world[$w.id] = $w }
 $wl = @('MAHORAGA_WORLD = {')
-foreach ($w in $S.world.rows) { if ($w.kind -eq 'number' -or $w.kind -eq 'pixel_scene') { $wl += "  $($w.id) = $(LuaVal $(if ($w.kind -eq 'number') { $w.value } else { $w.target }))," } }
+foreach ($w in $S.world.rows) {
+  if ($w.kind -eq 'number' -or $w.kind -eq 'pixel_scene') { $wl += "  $($w.id) = $(LuaVal $(if ($w.kind -eq 'number') { $w.value } else { $w.target }))," }
+  elseif ($w.kind -eq 'list') { $wl += "  $($w.id) = { " + ((($w.value -split ',') | ForEach-Object { LuaVal $_ }) -join ', ') + ' },' }
+}
 $wl += '}'
 Write-Out (Join-Path $gen 'world_data.lua') ($hdr + ($wl -join "`n"))
+function LuaPieces($s) { '{ ' + ((@(ParsePieces $s) | ForEach-Object { "{ id = $(LuaVal $_.id), arg = $(LuaVal $_.arg) }" }) -join ', ') + ' }' }
+$v2 = @('MAHORAGA_V2 = {')
+foreach ($r in $S.adaptations_v2.rows) {
+  $v2 += "  [$(LuaVal $r.key)] = { name = $(LuaVal $r.name), message = $(LuaVal $r.message), pieces = $(LuaPieces $r.pieces), player_pieces = $(LuaPieces $r.player_pieces), adapt_seconds = $(LuaVal $r.adapt_seconds) },"
+}
+$v2 += '}'
+$v2 += 'MAHORAGA_V2_PIECE_IDS = { ' + (($pieceIds | ForEach-Object { LuaVal $_ }) -join ', ') + ' }'
+Write-Out (Join-Path $gen 'adapt_v2_data.lua') ($hdr + ($v2 -join "`n"))
 
 # dog rows -> dog_data.lua + entity XMLs (the Divine Dogs perk)
 Write-Out (Join-Path $gen 'dog_data.lua') ($hdr + (LuaTable 'MAHORAGA_DOGS' $S.dogs 'id'))
