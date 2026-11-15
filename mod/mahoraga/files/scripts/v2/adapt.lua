@@ -55,6 +55,9 @@ function mh2_apply( e, key, who )
 	if defense ~= nil then mh_set( e, "defense_" .. defense, 1 ) end
 	if who == "player" then
 		GamePrint( "Your wheel turns: you adapted to " .. row.name .. "." )
+		for _, child in ipairs( EntityGetAllChildren( e ) or {} ) do   -- spin the wheel above the player (player_wheel.lua)
+			if EntityGetName( child ) == "mahoraga_player_wheel" then mh_set( child, "wheel_spin", GameGetFrameNum() ) end
+		end
 		return
 	end
 	MH2_PIECES.copy( e, "", who, key )   -- harm that came from a player's spell: he also learns the spell (v2/pieces.lua)

@@ -259,7 +259,12 @@ function OnWorldPostUpdate()
 	if frame % 15 ~= 0 then return end
 	if player == nil then return end
 	-- Adapt to Anything: steps whose countdown is over
-	mh_tick_adapt_timers( player, mh_player_adapt_step )
+	if not mh_v2() then
+		mh_tick_adapt_timers( player, mh_player_adapt_step )
+	elseif EntityGetFirstComponentIncludingDisabled( player, "LuaComponent", "mahoraga_adaptation" ) ~= nil then
+		mh2_tick( player, "player" )
+		mh2_perceive_effects_player( player )
+	end
 	local shrine = GlobalsGetValue( "mahoraga_shrine", "" )
 	if shrine == "pending" or shrine == "open" then mahoraga_shrine_update( player ) end
 	if GlobalsGetValue( "mahoraga_escape", "" ) ~= "" then mahoraga_escape_update( player ) end

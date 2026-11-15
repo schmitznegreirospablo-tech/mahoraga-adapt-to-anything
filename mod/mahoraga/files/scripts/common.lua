@@ -221,6 +221,15 @@ end
 -- one step), with the same doubling and the techniques they unlock. Returns how many it gained.
 function mh_summon_sync( summon, player, how )
 	local gained = 0
+	if mh_v2() then   -- adaptive mode: every adaptation the player finished (v2_done), with Mahoraga's own pieces
+		for key in string.gmatch( mh_get_str( player, "v2_done", "" ), "[^;]+" ) do
+			if not mh2_has( summon, key ) then
+				mh2_apply( summon, key, "summon" )
+				gained = gained + 1
+			end
+		end
+		return gained
+	end
 	for _, t in ipairs( MAHORAGA_ADAPT_ORDER ) do
 		if mh_get( player, "padapt_steps_" .. t, 0 ) >= 1 and mh_get( summon, "adapted_" .. t, 0 ) == 0 then
 			mh_apply_adaptation( summon, t, how )
