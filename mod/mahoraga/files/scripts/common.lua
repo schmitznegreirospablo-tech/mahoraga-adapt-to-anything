@@ -29,6 +29,24 @@ function mh_set( entity_id, name, value )
 	EntityAddComponent2( entity_id, "VariableStorageComponent", { name = name, value_float = value } )
 end
 
+-- Text values (lists of adaptation keys), same lookup as mh_get/mh_set.
+function mh_get_str( entity_id, name, default )
+	for _, c in ipairs( EntityGetComponentIncludingDisabled( entity_id, "VariableStorageComponent" ) or {} ) do
+		if ComponentGetValue2( c, "name" ) == name then return ComponentGetValue2( c, "value_string" ) end
+	end
+	return default
+end
+
+function mh_set_str( entity_id, name, value )
+	for _, c in ipairs( EntityGetComponentIncludingDisabled( entity_id, "VariableStorageComponent" ) or {} ) do
+		if ComponentGetValue2( c, "name" ) == name then
+			ComponentSetValue2( c, "value_string", value )
+			return
+		end
+	end
+	EntityAddComponent2( entity_id, "VariableStorageComponent", { name = name, value_string = value } )
+end
+
 -- Fields that are not damage_by_type entries of a projectile (they work another way).
 MH_NOT_PROJECTILE_FIELD = { projectile = true, drowning = true, material = true }
 
@@ -84,7 +102,13 @@ end
 -- x his own power_mult (escape mode's chaser: world.escape_power_mult) x the damage balance slider (Mod settings).
 function mh_power( boss )
 	local B = MAHORAGA_BOSS.mahoraga
-	return B.damage_scale * B.adapt_damage_mult ^ mh_get( boss, "adapt_count", 0 ) * mh_get( boss, "power_mult", 1 ) * mh_balance( boss, "damage" )
+	local growth = mh_v2() and 1 or B.adapt_damage_mult ^ mh_get( boss, "adapt_count", 0 )   -- adaptive mode: no growth
+	return B.damage_scale * growth * mh_get( boss, "power_mult", 1 ) * mh_balance( boss, "damage" )
+end
+
+-- Adaptation style (Mod settings, new games). Saves from before 2.0 have no value and stay classic.
+function mh_v2()
+	return ModSettingGet( "mahoraga.adaptation_style" ) == "adaptive"
 end
 
 -- Balance sliders (Mod settings, changeable mid-run): a percent change, -80 = x0.2, +200 = x3.
@@ -109,7 +133,7 @@ function mh_wheel_turn( me )
 	mh_set( me, "wheel_spin", GameGetFrameNum() )
 	GamePlayAnimation( me, "adapt", 20, "stand", 0 )   -- glows for as long as the wheel turns (~36 frames)
 	if dmc ~= nil then
-		local new_max = ComponentGetValue2( dmc, "max_hp" ) * B.adapt_hp_mult
+		local new_max = ComponentGetValue2( dmc, "max_hp" ) * ( mh_v2() and 1 or B.adapt_hp_mult )
 		ComponentSetValue2( dmc, "max_hp", new_max )
 		ComponentSetValue2( dmc, "hp", new_max )
 	end

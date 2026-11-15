@@ -90,6 +90,14 @@ mod_settings =
 		scope = MOD_SETTING_SCOPE_NEW_GAME,
 	},
 	{
+		id = "adaptation_style",
+		ui_name = "Adaptation style (new games)",
+		ui_description = "Adaptive (2.0): Mahoraga reads whatever troubles him (any damage, spell, material, status effect,\nescape or trap) and grows a specific answer to it. No health or damage growth: his answers are the danger.\nClassic (1.x): 15 kinds of harm and 5 defenses, each adaptation heals him and makes him 50% stronger.",
+		value_default = "adaptive",
+		values = { { "adaptive", "Adaptive (2.0)" }, { "classic", "Classic (1.x)" } },
+		scope = MOD_SETTING_SCOPE_NEW_GAME,
+	},
+	{
 		category_id = "balance",
 		ui_name = "Balance (applies right away, even mid-fight)",
 		ui_description = "Make Mahoraga stronger or weaker. 0% = the mod's normal values.",
