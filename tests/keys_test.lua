@@ -15,10 +15,13 @@ T.list_eq( mh2_damage_keys( "$damage_drowning", nil, "drowning" ), { "damage:dro
 T.list_eq( mh2_damage_keys( "$damage_holy", nil, "holy" ), { "damage:holy" }, "plain keys" )
 T.list_eq( mh2_damage_keys( "$weird", nil, nil ), {}, "unknown keys" )
 
--- test_resolve_falls_back_to_type_row
-local key, row = mh2_resolve( mh2_damage_keys( "$damage_fire", fireball, "fire" ) )
+-- test_resolve_falls_back_to_type_row: a spell without its own row resolves to its damage type
+local key, row = mh2_resolve( mh2_damage_keys( "$damage_fire", "data/some_mod/strange_fire.xml", "fire" ) )
 T.eq( key, "damage:fire", "resolved key" )
 T.eq( row.pieces[1].id, "immune", "resolved row" )
+-- a spell with its own row wins over its damage type
+key = mh2_resolve( mh2_damage_keys( "$damage_fire", fireball, "fire" ) )
+T.eq( key, "damage:projectile:" .. fireball, "specific row first" )
 
 -- test_fallback_unknown_effect
 key, row = mh2_resolve( { "effect:SOME_MOD_EFFECT" } )

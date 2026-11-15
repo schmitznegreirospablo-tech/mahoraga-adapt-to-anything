@@ -1,30 +1,678 @@
-{
-    "sheet": "adaptations_v2",
-    "notes": "Adaptive mode (2.0). One row per adaptation. key = what it answers: damage:<type> | damage:material:<material> | damage:projectile:<data/... file> | effect:<GAME_EFFECT> | situation:flee|stuck|immune_target | defense:<defenses id>. The most specific key wins (a spell's own row before its damage type). pieces/player_pieces = 'id:arg;id:arg' (arg optional), the solution for Mahoraga (boss and summon) and for the player with Adapt to Anything (empty = the player gets nothing from this row). Pieces: immune:<field|drowning|material>, immune_material:<material>, immune_effect:<EFFECT>, enemy_perk:<vanilla perk usable by enemies>, player_perk:<vanilla perk>, speed:<mult>, jump:<mult>, fly, heavy, dig, blink_chase:<px>, gills, shields, strip_protection, counter:<untag|break_shield|pierce|haste>, attack:<attacks id>, copy. Anything without a row gets an automatic answer (v2/keys.lua mh2_fallback). Every adaptation heals Mahoraga fully; none raises his health or damage.",
-    "columns": [ "key", "name", "message", "pieces", "player_pieces", "adapt_seconds" ],
-    "rows": [
-        { "key": "damage:projectile", "name": "projectiles", "message": "Mahoraga's skin hardens, and two wheels of light spin up around him.", "pieces": "immune:projectile;shields", "player_pieces": "immune:projectile", "adapt_seconds": 4 },
-        { "key": "damage:explosion", "name": "explosions", "message": "Mahoraga stands inside the blast unharmed, and learns to make his own.", "pieces": "immune:explosion;attack:giant_nuke", "player_pieces": "immune:explosion", "adapt_seconds": 6 },
-        { "key": "damage:fire", "name": "fire", "message": "Mahoraga's skin turns to embers: fire can't burn him anymore.", "pieces": "immune:fire;attack:giant_napalm", "player_pieces": "immune:fire", "adapt_seconds": 5 },
-        { "key": "damage:electricity", "name": "electricity", "message": "Lightning runs through Mahoraga harmlessly, and gathers in his fist.", "pieces": "immune:electricity;immune_effect:ELECTROCUTION;attack:electric_punch", "player_pieces": "immune:electricity;immune_effect:ELECTROCUTION", "adapt_seconds": 6 },
-        { "key": "damage:ice", "name": "ice", "message": "Frost cracks off Mahoraga's skin: cold no longer slows or hurts him.", "pieces": "immune:ice;immune_effect:FROZEN", "player_pieces": "immune:ice;immune_effect:FROZEN", "adapt_seconds": 5 },
-        { "key": "damage:slice", "name": "slicing", "message": "Mahoraga's wounds close as they open, and his sword learns to cut the world.", "pieces": "immune:slice;attack:world_cut", "player_pieces": "immune:slice", "adapt_seconds": 4 },
-        { "key": "damage:melee", "name": "melee blows", "message": "Mahoraga reads every blow before it lands.", "pieces": "immune:melee", "player_pieces": "immune:melee", "adapt_seconds": 3 },
-        { "key": "damage:drill", "name": "drilling", "message": "Mahoraga's hide turns harder than stone: drills skid off him.", "pieces": "immune:drill", "player_pieces": "immune:drill", "adapt_seconds": 5 },
-        { "key": "damage:radioactive", "name": "toxic sludge", "message": "Mahoraga's blood neutralizes toxic sludge.", "pieces": "immune:radioactive;immune_effect:RADIOACTIVE", "player_pieces": "immune:radioactive;immune_effect:RADIOACTIVE", "adapt_seconds": 7 },
-        { "key": "damage:poison", "name": "poison", "message": "Poison no longer takes hold in Mahoraga's body.", "pieces": "immune:poison;immune_effect:POISON", "player_pieces": "immune:poison;immune_effect:POISON", "adapt_seconds": 6 },
-        { "key": "damage:curse", "name": "curses", "message": "Mahoraga swallows the curse, and a black sun answers him.", "pieces": "immune:curse;attack:omega_black_hole", "player_pieces": "immune:curse", "adapt_seconds": 10 },
-        { "key": "damage:holy", "name": "holy power", "message": "Holy light washes over Mahoraga; now it falls at his command.", "pieces": "immune:holy;attack:holy_shower", "player_pieces": "immune:holy", "adapt_seconds": 12 },
-        { "key": "damage:physics_hit", "name": "heavy impacts", "message": "Mahoraga plants his feet: impacts can't hurt him, and the ground obeys his strike.", "pieces": "immune:physics_hit;attack:earthquake", "player_pieces": "immune:physics_hit", "adapt_seconds": 4 },
-        { "key": "damage:drowning", "name": "drowning", "message": "Mahoraga grows gills: the water is his home now.", "pieces": "gills", "player_pieces": "gills", "adapt_seconds": 8 },
-        { "key": "damage:material", "name": "harmful materials", "message": "Mahoraga's skin stops reacting to harmful materials.", "pieces": "immune:material", "player_pieces": "immune:material", "adapt_seconds": 7 },
-        { "key": "situation:flee", "name": "your escape", "message": "Mahoraga's legs adapt: he no longer loses sight of you.", "pieces": "blink_chase:300;attack:phantom_step", "player_pieces": "", "adapt_seconds": 5 },
-        { "key": "situation:stuck", "name": "being trapped", "message": "Mahoraga's body hardens: nothing holds him anymore.", "pieces": "dig;heavy;attack:giant_slash", "player_pieces": "", "adapt_seconds": 5 },
-        { "key": "situation:immune_target", "name": "protected targets", "message": "Mahoraga's blade learns to cut through protections.", "pieces": "strip_protection;attack:cursed_wheel", "player_pieces": "", "adapt_seconds": 6 },
-        { "key": "defense:fields", "name": "projectile fields", "message": "Your fields no longer push or slow his attacks.", "pieces": "counter:untag", "player_pieces": "", "adapt_seconds": 8 },
-        { "key": "defense:shield", "name": "energy shields", "message": "Every blow now shatters your shield.", "pieces": "counter:break_shield", "player_pieces": "", "adapt_seconds": 6 },
-        { "key": "defense:protections", "name": "protections and immunities", "message": "His attacks now pierce protections with cursed power.", "pieces": "counter:pierce", "player_pieces": "", "adapt_seconds": 10 },
-        { "key": "defense:invisibility", "name": "invisibility", "message": "Mahoraga stops looking and starts sensing: he steps to wherever you are.", "pieces": "blink_chase:200", "player_pieces": "", "adapt_seconds": 6 },
-        { "key": "defense:evasion", "name": "your evasion", "message": "He strikes faster, and his attacks fly faster.", "pieces": "counter:haste", "player_pieces": "", "adapt_seconds": 5 }
-    ]
+﻿{
+    "sheet":  "adaptations_v2",
+    "notes":  "Adaptive mode (2.0). One row per adaptation. key = what it answers: damage:\u003ctype\u003e | damage:material:\u003cmaterial\u003e | damage:projectile:\u003cdata/... file\u003e | effect:\u003cGAME_EFFECT\u003e | situation:flee|stuck|immune_target | defense:\u003cdefenses id\u003e. The most specific key wins (a spell\u0027s own row before its damage type). pieces/player_pieces = \u0027id:arg;id:arg\u0027 (arg optional), the solution for Mahoraga (boss and summon) and for the player with Adapt to Anything (empty = the player gets nothing from this row). Pieces: immune:\u003cfield|drowning|material\u003e, immune_material:\u003cmaterial\u003e, immune_effect:\u003cEFFECT\u003e, enemy_perk:\u003cvanilla perk usable by enemies\u003e, player_perk:\u003cvanilla perk\u003e, speed:\u003cmult\u003e, jump:\u003cmult\u003e, fly, heavy, dig, blink_chase:\u003cpx\u003e, gills, shields, strip_protection, counter:\u003cuntag|break_shield|pierce|haste\u003e, attack:\u003cattacks id\u003e, copy. Anything without a row gets an automatic answer (v2/keys.lua mh2_fallback). Every adaptation heals Mahoraga fully; none raises his health or damage.",
+    "columns":  [
+                    "key",
+                    "name",
+                    "message",
+                    "pieces",
+                    "player_pieces",
+                    "adapt_seconds"
+                ],
+    "rows":  [
+                 {
+                     "key":  "damage:projectile",
+                     "name":  "projectiles",
+                     "message":  "Mahoraga\u0027s skin hardens, and two wheels of light spin up around him.",
+                     "pieces":  "immune:projectile;shields",
+                     "player_pieces":  "immune:projectile",
+                     "adapt_seconds":  4
+                 },
+                 {
+                     "key":  "damage:explosion",
+                     "name":  "explosions",
+                     "message":  "Mahoraga stands inside the blast unharmed, and learns to make his own.",
+                     "pieces":  "immune:explosion;attack:giant_nuke",
+                     "player_pieces":  "immune:explosion",
+                     "adapt_seconds":  6
+                 },
+                 {
+                     "key":  "damage:fire",
+                     "name":  "fire",
+                     "message":  "Mahoraga\u0027s skin turns to embers: fire can\u0027t burn him anymore.",
+                     "pieces":  "immune:fire;attack:giant_napalm",
+                     "player_pieces":  "immune:fire",
+                     "adapt_seconds":  5
+                 },
+                 {
+                     "key":  "damage:electricity",
+                     "name":  "electricity",
+                     "message":  "Lightning runs through Mahoraga harmlessly, and gathers in his fist.",
+                     "pieces":  "immune:electricity;immune_effect:ELECTROCUTION;attack:electric_punch",
+                     "player_pieces":  "immune:electricity;immune_effect:ELECTROCUTION",
+                     "adapt_seconds":  6
+                 },
+                 {
+                     "key":  "damage:ice",
+                     "name":  "ice",
+                     "message":  "Frost cracks off Mahoraga\u0027s skin: cold no longer slows or hurts him.",
+                     "pieces":  "immune:ice;immune_effect:FROZEN",
+                     "player_pieces":  "immune:ice;immune_effect:FROZEN",
+                     "adapt_seconds":  5
+                 },
+                 {
+                     "key":  "damage:slice",
+                     "name":  "slicing",
+                     "message":  "Mahoraga\u0027s wounds close as they open, and his sword learns to cut the world.",
+                     "pieces":  "immune:slice;attack:world_cut",
+                     "player_pieces":  "immune:slice",
+                     "adapt_seconds":  4
+                 },
+                 {
+                     "key":  "damage:melee",
+                     "name":  "melee blows",
+                     "message":  "Mahoraga reads every blow before it lands.",
+                     "pieces":  "immune:melee",
+                     "player_pieces":  "immune:melee",
+                     "adapt_seconds":  3
+                 },
+                 {
+                     "key":  "damage:drill",
+                     "name":  "drilling",
+                     "message":  "Mahoraga\u0027s hide turns harder than stone: drills skid off him.",
+                     "pieces":  "immune:drill",
+                     "player_pieces":  "immune:drill",
+                     "adapt_seconds":  5
+                 },
+                 {
+                     "key":  "damage:radioactive",
+                     "name":  "toxic sludge",
+                     "message":  "Mahoraga\u0027s blood neutralizes toxic sludge.",
+                     "pieces":  "immune:radioactive;immune_effect:RADIOACTIVE",
+                     "player_pieces":  "immune:radioactive;immune_effect:RADIOACTIVE",
+                     "adapt_seconds":  7
+                 },
+                 {
+                     "key":  "damage:poison",
+                     "name":  "poison",
+                     "message":  "Poison no longer takes hold in Mahoraga\u0027s body.",
+                     "pieces":  "immune:poison;immune_effect:POISON",
+                     "player_pieces":  "immune:poison;immune_effect:POISON",
+                     "adapt_seconds":  6
+                 },
+                 {
+                     "key":  "damage:curse",
+                     "name":  "curses",
+                     "message":  "Mahoraga swallows the curse, and a black sun answers him.",
+                     "pieces":  "immune:curse;attack:omega_black_hole",
+                     "player_pieces":  "immune:curse",
+                     "adapt_seconds":  10
+                 },
+                 {
+                     "key":  "damage:holy",
+                     "name":  "holy power",
+                     "message":  "Holy light washes over Mahoraga; now it falls at his command.",
+                     "pieces":  "immune:holy;attack:holy_shower",
+                     "player_pieces":  "immune:holy",
+                     "adapt_seconds":  12
+                 },
+                 {
+                     "key":  "damage:physics_hit",
+                     "name":  "heavy impacts",
+                     "message":  "Mahoraga plants his feet: impacts can\u0027t hurt him, and the ground obeys his strike.",
+                     "pieces":  "immune:physics_hit;attack:earthquake",
+                     "player_pieces":  "immune:physics_hit",
+                     "adapt_seconds":  4
+                 },
+                 {
+                     "key":  "damage:drowning",
+                     "name":  "drowning",
+                     "message":  "Mahoraga grows gills: the water is his home now.",
+                     "pieces":  "gills",
+                     "player_pieces":  "gills",
+                     "adapt_seconds":  8
+                 },
+                 {
+                     "key":  "damage:material",
+                     "name":  "harmful materials",
+                     "message":  "Mahoraga\u0027s skin stops reacting to harmful materials.",
+                     "pieces":  "immune:material",
+                     "player_pieces":  "immune:material",
+                     "adapt_seconds":  7
+                 },
+                 {
+                     "key":  "situation:flee",
+                     "name":  "your escape",
+                     "message":  "Mahoraga\u0027s legs adapt: he no longer loses sight of you.",
+                     "pieces":  "blink_chase:300;attack:phantom_step",
+                     "player_pieces":  "",
+                     "adapt_seconds":  5
+                 },
+                 {
+                     "key":  "situation:stuck",
+                     "name":  "being trapped",
+                     "message":  "Mahoraga\u0027s body hardens: nothing holds him anymore.",
+                     "pieces":  "dig;heavy;attack:giant_slash",
+                     "player_pieces":  "",
+                     "adapt_seconds":  5
+                 },
+                 {
+                     "key":  "situation:immune_target",
+                     "name":  "protected targets",
+                     "message":  "Mahoraga\u0027s blade learns to cut through protections.",
+                     "pieces":  "strip_protection;attack:cursed_wheel",
+                     "player_pieces":  "",
+                     "adapt_seconds":  6
+                 },
+                 {
+                     "key":  "defense:fields",
+                     "name":  "projectile fields",
+                     "message":  "Your fields no longer push or slow his attacks.",
+                     "pieces":  "counter:untag",
+                     "player_pieces":  "",
+                     "adapt_seconds":  8
+                 },
+                 {
+                     "key":  "defense:shield",
+                     "name":  "energy shields",
+                     "message":  "Every blow now shatters your shield.",
+                     "pieces":  "counter:break_shield",
+                     "player_pieces":  "",
+                     "adapt_seconds":  6
+                 },
+                 {
+                     "key":  "defense:protections",
+                     "name":  "protections and immunities",
+                     "message":  "His attacks now pierce protections with cursed power.",
+                     "pieces":  "counter:pierce",
+                     "player_pieces":  "",
+                     "adapt_seconds":  10
+                 },
+                 {
+                     "key":  "defense:invisibility",
+                     "name":  "invisibility",
+                     "message":  "Mahoraga stops looking and starts sensing: he steps to wherever you are.",
+                     "pieces":  "blink_chase:200",
+                     "player_pieces":  "",
+                     "adapt_seconds":  6
+                 },
+                 {
+                     "key":  "defense:evasion",
+                     "name":  "your evasion",
+                     "message":  "He strikes faster, and his attacks fly faster.",
+                     "pieces":  "counter:haste",
+                     "player_pieces":  "",
+                     "adapt_seconds":  5
+                 },
+                 {
+                     "key":  "damage:material:lava",
+                     "name":  "lava",
+                     "message":  "Mahoraga wades through lava as if it were water, and learns to hurl it.",
+                     "pieces":  "immune_material:lava;attack:magma_torrent",
+                     "player_pieces":  "immune_material:lava",
+                     "adapt_seconds":  6
+                 },
+                 {
+                     "key":  "damage:material:acid",
+                     "name":  "acid",
+                     "message":  "Acid slides off Mahoraga\u0027s hide without a mark.",
+                     "pieces":  "immune_material:acid",
+                     "player_pieces":  "immune_material:acid",
+                     "adapt_seconds":  5
+                 },
+                 {
+                     "key":  "damage:material:poison",
+                     "name":  "poison",
+                     "message":  "Mahoraga\u0027s blood drinks the poison and stays clean.",
+                     "pieces":  "immune_material:poison;immune_effect:POISON",
+                     "player_pieces":  "immune_material:poison;immune_effect:POISON",
+                     "adapt_seconds":  5
+                 },
+                 {
+                     "key":  "damage:material:blood_cold",
+                     "name":  "freezing liquid",
+                     "message":  "Freezing liquid can\u0027t chill Mahoraga\u0027s blood anymore.",
+                     "pieces":  "immune_material:blood_cold;immune_material:blood_cold_vapour;immune_effect:FROZEN",
+                     "player_pieces":  "immune_material:blood_cold;immune_material:blood_cold_vapour",
+                     "adapt_seconds":  5
+                 },
+                 {
+                     "key":  "damage:material:radioactive_gas",
+                     "name":  "toxic gas",
+                     "message":  "Mahoraga\u0027s lungs filter the toxic gas.",
+                     "pieces":  "immune_material:radioactive_gas;immune_material:radioactive_gas_static;immune_effect:RADIOACTIVE",
+                     "player_pieces":  "immune_material:radioactive_gas;immune_material:radioactive_gas_static",
+                     "adapt_seconds":  5
+                 },
+                 {
+                     "key":  "damage:material:rock_static_radioactive",
+                     "name":  "glowing stone",
+                     "message":  "Glowing stone and gold no longer burn Mahoraga.",
+                     "pieces":  "immune_material:rock_static_radioactive;immune_material:gold_radioactive;immune_material:gold_static_radioactive;immune_material:ice_radioactive_static;immune_material:ice_radioactive_glass",
+                     "player_pieces":  "immune_material:rock_static_radioactive;immune_material:gold_radioactive;immune_material:gold_static_radioactive",
+                     "adapt_seconds":  5
+                 },
+                 {
+                     "key":  "damage:material:rock_static_cursed",
+                     "name":  "cursed rock",
+                     "message":  "Cursed rock crumbles harmlessly under Mahoraga\u0027s feet.",
+                     "pieces":  "immune_material:rock_static_cursed;immune_material:rock_static_cursed_green",
+                     "player_pieces":  "immune_material:rock_static_cursed;immune_material:rock_static_cursed_green",
+                     "adapt_seconds":  6
+                 },
+                 {
+                     "key":  "damage:material:cursed_liquid",
+                     "name":  "cursed liquid",
+                     "message":  "Cursed liquid loses its bite on Mahoraga.",
+                     "pieces":  "immune_material:cursed_liquid",
+                     "player_pieces":  "immune_material:cursed_liquid",
+                     "adapt_seconds":  6
+                 },
+                 {
+                     "key":  "damage:material:poo_gas",
+                     "name":  "foul gas",
+                     "message":  "Mahoraga stops breathing the stink.",
+                     "pieces":  "immune_material:poo_gas",
+                     "player_pieces":  "immune_material:poo_gas",
+                     "adapt_seconds":  3
+                 },
+                 {
+                     "key":  "damage:material:ice_acid_static",
+                     "name":  "acid ice",
+                     "message":  "Acid ice can\u0027t eat into Mahoraga.",
+                     "pieces":  "immune_material:ice_acid_static;immune_material:ice_acid_glass",
+                     "player_pieces":  "immune_material:ice_acid_static;immune_material:ice_acid_glass",
+                     "adapt_seconds":  4
+                 },
+                 {
+                     "key":  "damage:material:rock_static_poison",
+                     "name":  "poison rock",
+                     "message":  "Poisoned stone no longer sickens Mahoraga.",
+                     "pieces":  "immune_material:rock_static_poison",
+                     "player_pieces":  "immune_material:rock_static_poison",
+                     "adapt_seconds":  4
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/light_bullet.xml",
+                     "name":  "your sparking bolts",
+                     "message":  "A pushing aura grows around Mahoraga: little bolts curve away from him.",
+                     "pieces":  "enemy_perk:PROJECTILE_REPULSION",
+                     "player_pieces":  "immune:projectile",
+                     "adapt_seconds":  4
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/bullet.xml",
+                     "name":  "your magic arrows",
+                     "message":  "Mahoraga learns the arrow\u0027s speed: he moves faster.",
+                     "pieces":  "immune:projectile;speed:1.2",
+                     "player_pieces":  "immune:projectile",
+                     "adapt_seconds":  4
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/bullet_heavy.xml",
+                     "name":  "your heavy bolts",
+                     "message":  "Mahoraga\u0027s armour thickens and stops staining.",
+                     "pieces":  "immune:projectile;enemy_perk:STAINLESS_ARMOUR",
+                     "player_pieces":  "immune:projectile",
+                     "adapt_seconds":  4
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/fireball.xml",
+                     "name":  "your fireballs",
+                     "message":  "Fireballs burst harmlessly on Mahoraga\u0027s chest.",
+                     "pieces":  "immune:fire;immune:explosion",
+                     "player_pieces":  "immune:fire",
+                     "adapt_seconds":  5
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/grenade.xml",
+                     "name":  "your bombs",
+                     "message":  "Struck by blasts, Mahoraga now bursts back at whoever hits him.",
+                     "pieces":  "immune:explosion;enemy_perk:REVENGE_EXPLOSION",
+                     "player_pieces":  "immune:explosion",
+                     "adapt_seconds":  5
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/grenade_large.xml",
+                     "name":  "your big bombs",
+                     "message":  "Even the biggest blasts can\u0027t move Mahoraga now.",
+                     "pieces":  "immune:explosion;heavy",
+                     "player_pieces":  "immune:explosion",
+                     "adapt_seconds":  6
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/chainsaw.xml",
+                     "name":  "your chainsaw",
+                     "message":  "Blades dull on Mahoraga\u0027s skin, and touching him now hurts.",
+                     "pieces":  "immune:slice;enemy_perk:CONTACT_DAMAGE",
+                     "player_pieces":  "immune:slice",
+                     "adapt_seconds":  3
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/digger.xml",
+                     "name":  "your digging bolts",
+                     "message":  "Mahoraga learns to dig the way your bolt did.",
+                     "pieces":  "immune:drill;dig",
+                     "player_pieces":  "immune:drill",
+                     "adapt_seconds":  4
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/disc_bullet.xml",
+                     "name":  "your spinning discs",
+                     "message":  "Spinning discs shatter on Mahoraga\u0027s skin.",
+                     "pieces":  "immune:slice",
+                     "player_pieces":  "immune:slice",
+                     "adapt_seconds":  4
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/disc_bullet_big.xml",
+                     "name":  "your giant discs",
+                     "message":  "Every hit now sends a bolt back from Mahoraga.",
+                     "pieces":  "immune:slice;enemy_perk:REVENGE_BULLET",
+                     "player_pieces":  "immune:slice",
+                     "adapt_seconds":  5
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/lightning.xml",
+                     "name":  "your lightning",
+                     "message":  "Lightning now lives in Mahoraga\u0027s body: touching him shocks.",
+                     "pieces":  "immune:electricity;immune_effect:ELECTROCUTION;enemy_perk:ELECTRICITY",
+                     "player_pieces":  "immune:electricity;immune_effect:ELECTROCUTION",
+                     "adapt_seconds":  6
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/ball_lightning.xml",
+                     "name":  "your ball lightning",
+                     "message":  "Mahoraga moves like the lightning that struck him.",
+                     "pieces":  "immune:electricity;speed:1.15",
+                     "player_pieces":  "immune:electricity",
+                     "adapt_seconds":  6
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/freezing_gaze.xml",
+                     "name":  "your freezing gaze",
+                     "message":  "Cold gathers around Mahoraga and freezes what comes close.",
+                     "pieces":  "immune:ice;immune_effect:FROZEN;enemy_perk:FREEZE_FIELD",
+                     "player_pieces":  "immune:ice;immune_effect:FROZEN",
+                     "adapt_seconds":  5
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/iceball.xml",
+                     "name":  "your iceballs",
+                     "message":  "Ice can\u0027t hold Mahoraga, and his legs grow springier.",
+                     "pieces":  "immune:ice;immune_effect:FROZEN;jump:1.2",
+                     "player_pieces":  "immune:ice;immune_effect:FROZEN",
+                     "adapt_seconds":  5
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/acidshot.xml",
+                     "name":  "your acid",
+                     "message":  "Acid can\u0027t eat Mahoraga, and his touch now dissolves loose powder.",
+                     "pieces":  "immune_material:acid;enemy_perk:DISSOLVE_POWDERS",
+                     "player_pieces":  "immune_material:acid",
+                     "adapt_seconds":  5
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/poison_blast.xml",
+                     "name":  "your poison blasts",
+                     "message":  "Poison blasts leave Mahoraga untouched.",
+                     "pieces":  "immune:poison;immune_effect:POISON",
+                     "player_pieces":  "immune:poison;immune_effect:POISON",
+                     "adapt_seconds":  5
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/laser.xml",
+                     "name":  "your luminous drill",
+                     "message":  "A shield of light rises around Mahoraga.",
+                     "pieces":  "immune:drill;enemy_perk:SHIELD",
+                     "player_pieces":  "immune:drill",
+                     "adapt_seconds":  4
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/tentacle.xml",
+                     "name":  "your tentacles",
+                     "message":  "Strike Mahoraga now and tentacles lash back from his body.",
+                     "pieces":  "enemy_perk:REVENGE_TENTACLE",
+                     "player_pieces":  "immune:melee",
+                     "adapt_seconds":  5
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/rubber_ball.xml",
+                     "name":  "your bouncing shots",
+                     "message":  "Mahoraga learns how things bounce: his legs grow springy.",
+                     "pieces":  "immune:projectile;jump:1.3",
+                     "player_pieces":  "immune:projectile",
+                     "adapt_seconds":  4
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/arrow.xml",
+                     "name":  "your arrows",
+                     "message":  "Mahoraga learns to close the distance to whoever shoots him.",
+                     "pieces":  "immune:projectile;blink_chase:260",
+                     "player_pieces":  "immune:projectile",
+                     "adapt_seconds":  4
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/black_hole.xml",
+                     "name":  "your black holes",
+                     "message":  "Black holes can\u0027t pull Mahoraga: he is heavier than they are.",
+                     "pieces":  "heavy;dig",
+                     "player_pieces":  "immune:curse",
+                     "adapt_seconds":  8
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/death_cross.xml",
+                     "name":  "your death crosses",
+                     "message":  "A shield rises around Mahoraga, and crosses of light break on it.",
+                     "pieces":  "immune:explosion;enemy_perk:SHIELD",
+                     "player_pieces":  "immune:explosion",
+                     "adapt_seconds":  6
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/meteor.xml",
+                     "name":  "your meteors",
+                     "message":  "Mahoraga stands under falling stars without moving.",
+                     "pieces":  "immune:explosion;immune:fire;heavy",
+                     "player_pieces":  "immune:explosion",
+                     "adapt_seconds":  6
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/glowing_bolt.xml",
+                     "name":  "your glowing bolts",
+                     "message":  "Mahoraga grows quicker on his feet.",
+                     "pieces":  "immune:projectile;speed:1.2",
+                     "player_pieces":  "immune:projectile",
+                     "adapt_seconds":  4
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/lance.xml",
+                     "name":  "your lances",
+                     "message":  "Lances glance off Mahoraga\u0027s hardened skin.",
+                     "pieces":  "immune:projectile;immune:slice",
+                     "player_pieces":  "immune:projectile",
+                     "adapt_seconds":  4
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/chain_bolt.xml",
+                     "name":  "your chain bolts",
+                     "message":  "Chained bolts break on Mahoraga.",
+                     "pieces":  "immune:projectile",
+                     "player_pieces":  "immune:projectile",
+                     "adapt_seconds":  4
+                 },
+                 {
+                     "key":  "effect:CONFUSION",
+                     "name":  "confusion",
+                     "message":  "Mahoraga\u0027s mind steadies: nothing can confuse him now.",
+                     "pieces":  "immune_effect:CONFUSION",
+                     "player_pieces":  "immune_effect:CONFUSION",
+                     "adapt_seconds":  4
+                 },
+                 {
+                     "key":  "effect:CHARM",
+                     "name":  "charm",
+                     "message":  "Mahoraga\u0027s will hardens: he can never be charmed again.",
+                     "pieces":  "immune_effect:CHARM",
+                     "player_pieces":  "immune_effect:CHARM",
+                     "adapt_seconds":  2
+                 },
+                 {
+                     "key":  "effect:POLYMORPH",
+                     "name":  "transformation",
+                     "message":  "Mahoraga\u0027s form locks in place: he can\u0027t be transformed.",
+                     "pieces":  "immune_effect:POLYMORPH;immune_effect:POLYMORPH_RANDOM;immune_effect:POLYMORPH_UNSTABLE",
+                     "player_pieces":  "immune_effect:POLYMORPH;immune_effect:POLYMORPH_RANDOM;immune_effect:POLYMORPH_UNSTABLE",
+                     "adapt_seconds":  2
+                 },
+                 {
+                     "key":  "effect:POLYMORPH_RANDOM",
+                     "name":  "chaotic transformation",
+                     "message":  "Mahoraga\u0027s form locks in place: he can\u0027t be transformed.",
+                     "pieces":  "immune_effect:POLYMORPH;immune_effect:POLYMORPH_RANDOM;immune_effect:POLYMORPH_UNSTABLE",
+                     "player_pieces":  "immune_effect:POLYMORPH;immune_effect:POLYMORPH_RANDOM;immune_effect:POLYMORPH_UNSTABLE",
+                     "adapt_seconds":  2
+                 },
+                 {
+                     "key":  "effect:POLYMORPH_UNSTABLE",
+                     "name":  "unstable transformation",
+                     "message":  "Mahoraga\u0027s form locks in place: he can\u0027t be transformed.",
+                     "pieces":  "immune_effect:POLYMORPH;immune_effect:POLYMORPH_RANDOM;immune_effect:POLYMORPH_UNSTABLE",
+                     "player_pieces":  "immune_effect:POLYMORPH;immune_effect:POLYMORPH_RANDOM;immune_effect:POLYMORPH_UNSTABLE",
+                     "adapt_seconds":  2
+                 },
+                 {
+                     "key":  "effect:TELEPORTATION",
+                     "name":  "teleportation",
+                     "message":  "Space stops pushing Mahoraga around.",
+                     "pieces":  "immune_effect:TELEPORTATION;immune_effect:UNSTABLE_TELEPORTATION;immune_effect:TELEPORTITIS",
+                     "player_pieces":  "immune_effect:TELEPORTATION;immune_effect:UNSTABLE_TELEPORTATION;immune_effect:TELEPORTITIS",
+                     "adapt_seconds":  3
+                 },
+                 {
+                     "key":  "effect:UNSTABLE_TELEPORTATION",
+                     "name":  "unstable teleportation",
+                     "message":  "Space stops pushing Mahoraga around.",
+                     "pieces":  "immune_effect:TELEPORTATION;immune_effect:UNSTABLE_TELEPORTATION;immune_effect:TELEPORTITIS",
+                     "player_pieces":  "immune_effect:TELEPORTATION;immune_effect:UNSTABLE_TELEPORTATION;immune_effect:TELEPORTITIS",
+                     "adapt_seconds":  3
+                 },
+                 {
+                     "key":  "effect:TELEPORTITIS",
+                     "name":  "teleportitis",
+                     "message":  "Space stops pushing Mahoraga around.",
+                     "pieces":  "immune_effect:TELEPORTATION;immune_effect:UNSTABLE_TELEPORTATION;immune_effect:TELEPORTITIS",
+                     "player_pieces":  "immune_effect:TELEPORTATION;immune_effect:UNSTABLE_TELEPORTATION;immune_effect:TELEPORTITIS",
+                     "adapt_seconds":  3
+                 },
+                 {
+                     "key":  "effect:FROZEN",
+                     "name":  "freezing",
+                     "message":  "Frost can\u0027t hold Mahoraga anymore.",
+                     "pieces":  "immune_effect:FROZEN;immune:ice",
+                     "player_pieces":  "immune_effect:FROZEN",
+                     "adapt_seconds":  3
+                 },
+                 {
+                     "key":  "effect:MOVEMENT_SLOWER",
+                     "name":  "slowness",
+                     "message":  "Nothing slows Mahoraga anymore; he even moves a little faster.",
+                     "pieces":  "immune_effect:MOVEMENT_SLOWER;speed:1.15",
+                     "player_pieces":  "immune_effect:MOVEMENT_SLOWER",
+                     "adapt_seconds":  3
+                 },
+                 {
+                     "key":  "effect:BLINDNESS",
+                     "name":  "blindness",
+                     "message":  "Mahoraga learns to fight with his eyes closed, and to find you anyway.",
+                     "pieces":  "immune_effect:BLINDNESS;blink_chase:250",
+                     "player_pieces":  "immune_effect:BLINDNESS",
+                     "adapt_seconds":  4
+                 },
+                 {
+                     "key":  "effect:ELECTROCUTION",
+                     "name":  "electrocution",
+                     "message":  "Shocks no longer lock Mahoraga\u0027s muscles.",
+                     "pieces":  "immune_effect:ELECTROCUTION",
+                     "player_pieces":  "immune_effect:ELECTROCUTION",
+                     "adapt_seconds":  3
+                 },
+                 {
+                     "key":  "effect:DRUNK",
+                     "name":  "drunkenness",
+                     "message":  "Mahoraga\u0027s head clears: drink no longer clouds him.",
+                     "pieces":  "immune_effect:DRUNK",
+                     "player_pieces":  "immune_effect:DRUNK",
+                     "adapt_seconds":  3
+                 },
+                 {
+                     "key":  "effect:WEAKNESS",
+                     "name":  "weakness",
+                     "message":  "Weakness drains out of Mahoraga and won\u0027t return.",
+                     "pieces":  "immune_effect:WEAKNESS",
+                     "player_pieces":  "immune_effect:WEAKNESS",
+                     "adapt_seconds":  4
+                 },
+                 {
+                     "key":  "effect:SLIMY",
+                     "name":  "slime",
+                     "message":  "Slime slides off Mahoraga; his footing is sure and springy.",
+                     "pieces":  "immune_effect:SLIMY;jump:1.2",
+                     "player_pieces":  "immune_effect:SLIMY",
+                     "adapt_seconds":  3
+                 },
+                 {
+                     "key":  "effect:OILED",
+                     "name":  "oil",
+                     "message":  "Oil no longer clings to Mahoraga.",
+                     "pieces":  "immune_effect:OILED",
+                     "player_pieces":  "immune_effect:OILED",
+                     "adapt_seconds":  3
+                 },
+                 {
+                     "key":  "effect:KNOCKBACK",
+                     "name":  "knockback",
+                     "message":  "Mahoraga roots himself: nothing knocks him back.",
+                     "pieces":  "heavy",
+                     "player_pieces":  "",
+                     "adapt_seconds":  3
+                 },
+                 {
+                     "key":  "effect:WORM_ATTRACTOR",
+                     "name":  "worm bait",
+                     "message":  "Worms no longer smell Mahoraga.",
+                     "pieces":  "immune_effect:WORM_ATTRACTOR",
+                     "player_pieces":  "immune_effect:WORM_ATTRACTOR",
+                     "adapt_seconds":  3
+                 },
+                 {
+                     "key":  "effect:NO_HEAL",
+                     "name":  "healing block",
+                     "message":  "Nothing can stop Mahoraga\u0027s wounds from closing.",
+                     "pieces":  "immune_effect:NO_HEAL",
+                     "player_pieces":  "immune_effect:NO_HEAL",
+                     "adapt_seconds":  4
+                 },
+                 {
+                     "key":  "effect:FOOD_POISONING",
+                     "name":  "food poisoning",
+                     "message":  "Mahoraga\u0027s stomach settles for good.",
+                     "pieces":  "immune_effect:FOOD_POISONING",
+                     "player_pieces":  "immune_effect:FOOD_POISONING",
+                     "adapt_seconds":  3
+                 },
+                 {
+                     "key":  "effect:JARATE",
+                     "name":  "stains",
+                     "message":  "Stains no longer weaken Mahoraga.",
+                     "pieces":  "immune_effect:JARATE",
+                     "player_pieces":  "immune_effect:JARATE",
+                     "adapt_seconds":  3
+                 },
+                 {
+                     "key":  "effect:RADIOACTIVE",
+                     "name":  "toxic stain",
+                     "message":  "Toxic stains wash off Mahoraga harmlessly.",
+                     "pieces":  "immune_effect:RADIOACTIVE;immune:radioactive",
+                     "player_pieces":  "immune_effect:RADIOACTIVE",
+                     "adapt_seconds":  5
+                 },
+                 {
+                     "key":  "effect:POISON",
+                     "name":  "poisoning",
+                     "message":  "Poison stops spreading in Mahoraga\u0027s veins.",
+                     "pieces":  "immune_effect:POISON;immune:poison",
+                     "player_pieces":  "immune_effect:POISON",
+                     "adapt_seconds":  5
+                 }
+             ]
 }
