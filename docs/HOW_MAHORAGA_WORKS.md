@@ -1,6 +1,6 @@
 # How Mahoraga Works
 
-*Mahoraga: Adapt to Anything, a Noita mod. This guide matches version 1.5.2.*
+*Mahoraga: Adapt to Anything, a Noita mod. This guide matches version 2.0.0. Sections 2 to 5 describe the Classic adaptation style; section 9 describes the new Adaptive style (the default) and the summoning treasure.*
 
 This guide explains everything the boss can do. It covers how his adaptation works step by step and what happens inside the code. It is written for players and for anyone who wants to suggest changes, so no programming knowledge is needed. Technical notes are marked **Under the hood**, and you can skip them.
 
@@ -319,7 +319,56 @@ A white slash that cuts through the ground. It comes in his wand, and rarely app
 
 ---
 
-## 9. Known gaps and open questions (good topics for feedback)
+## 9. Version 2.0: Adaptive mode and the summoning treasure
+
+**Adaptation style** (Mod settings, new games). **Adaptive (2.0)** is the default. **Classic (1.x)** is everything sections 2 to 5 describe. Saves started before 2.0 stay Classic.
+
+### What changes in Adaptive mode
+
+**He adapts to anything that troubles him**, not to a fixed list. The most specific answer wins.
+
+| What he notices | Examples |
+|---|---|
+| A spell | Spark Bolt: a pushing aura grows and small bolts curve away. Arrows: he learns to close the distance |
+| A material | Lava: he wades through it and learns Magma Torrent. Acid, poison, toxic gas, cursed rock... |
+| A kind of damage | Fire: immune, learns Giant Napalm (the same attack unlocks as in Classic) |
+| A status effect | Confusion (Flummoxium), charm, polymorph, teleportation, freezing, slowness, blindness, and any effect from other mods |
+| A situation | You flee fast: he steps through space to you and learns Phantom Step. He is trapped: he digs out, can't be knocked back, learns Giant Slash. His target can't be hurt: his blade strips Protection from All, he learns Cursed Wheel |
+| Your defenses | As in Classic, each with a real answer |
+
+**How the answers work**
+- **The list:** 83 hand-written adaptations. Anything else gets an automatic answer: immunity to that kind of damage or that effect.
+- **What the answers are made of:** immunities, perks the game lets monsters have, body changes (speed, jumps, gills, weight, digging), attack changes and new attacks.
+- **No growth:** no ×1.5, so his health and damage never grow. Every adaptation still heals him fully. His answers are the danger.
+- **He copies your spells.** A spell of yours that made him adapt joins his arsenal, but he never fires it back as it came:
+  - in a fan, a ring, a rain from above, or after blinking behind you;
+  - up to 6 spells;
+  - world-ending spells, teleports, polymorph and summons are never copied.
+- **Timing:** like Classic. He notices a harm at 0.5% of his max health of it, then waits the adapt time of its row. The Adaptation time slider still applies.
+- **Your Adapt to Anything perk:**
+  - immune at once when the timer ends, with no 50/25% steps;
+  - no +50% power;
+  - your summoned Mahoraga copies your adaptations.
+
+### The summoning treasure (both styles)
+
+- **The arena:** it no longer wakes Mahoraga. Walk in and a pedestal holds the **Treasure of the Eight-Handled Wheel**.
+- **Summoning him:** throw it where you want to fight. A moment later Mahoraga appears there.
+- **Rewards:** perks and gold drop where he dies.
+- **How many:** one treasure per arena. A parallel world's treasure summons a stronger Mahoraga.
+- **Escape mode:** unchanged, except that when the chaser dies, the pedestal appears in the arena.
+
+### Where to change Adaptive mode
+
+| To change... | Edit |
+|---|---|
+| The adaptations (keys, messages, pieces, times) | `sheets/adaptations_v2.json` |
+| Detection numbers, copy rules, ignored effects | `sheets/world.json` (rows starting with `v2_`) |
+| The logic | `mod/mahoraga/files/scripts/v2/` (keys, adapt, pieces, perceive) |
+
+---
+
+## 10. Known gaps and open questions (good topics for feedback)
 
 - **Invisibility counter.** The sheet says *"He no longer needs to see you"*. In practice his own attacks always aim at your real position, so invisibility never stopped them. Adapting to it only gives the heal and ×1.5. Should it give something unique?
 - **Phase 2 resets.** Every adaptation heals him fully, so he often drops back to phase 1.

@@ -1,6 +1,6 @@
-Mahoraga: Adapt to Anything - a Noita mod (version 1.5.2)
+Mahoraga: Adapt to Anything - a Noita mod (version 2.0.0)
 
-Mahoraga, the Eight-Handled Wheel, waits in a temple arena carved into the edge wall
+Mahoraga, the Eight-Handled Wheel, is summoned from a temple arena carved into the edge wall
 at the far east of the world: cross the desert eastwards until you reach the great
 black wall; the arena doorway sits at ground level. Every parallel world has its own
 arena and its own Mahoraga, tougher the further out you go.
@@ -70,6 +70,19 @@ Starting reward (Options > Mod settings, on by default, any mode): every run sta
 Fool's gold shrine offering one of three rewards: a wand (tier 3 that is never shuffled, or half the time a
 tier 4 that shuffles), one of the most useful perks (an immunity, Tinker With Wands Everywhere,
 Wand Experimenter, All-Seeing Eye or Permanent Shield) or the Divine Dogs perk. Take one and the others and the shrine vanish.
+
+NEW IN 2.0 - Adaptation style (Options > Mod settings, new games). Adaptive (the default):
+Mahoraga reads whatever troubles him - any spell, material, status effect (confusion, charm,
+polymorph...), your escape, being trapped, a target he can't hurt, your defenses - and grows a
+specific answer to it (83 hand-written adaptations, an automatic one for anything else). His
+health and damage never grow; every adaptation heals him, and his answers are the danger. Spells
+that made him adapt join his arsenal in his own patterns (fan, ring, rain, blink). Your Adapt to
+Anything makes you immune at once. Classic: the 1.x system (15 kinds of harm, 5 defenses, x1.5
+per adaptation). Saves started before 2.0 stay Classic.
+
+Summoning treasure (both styles): the arena now holds the Treasure of the Eight-Handled Wheel on a
+pedestal. Throw it where you want to fight: Mahoraga appears where it lands, and drops his perks
+where he dies. In Escape mode the pedestal appears in the arena once the chaser is beaten.
 
 Balance (Options > Mod settings, changes apply right away, even mid-fight): sliders for the arena
 Mahoraga's health and damage, the escape chaser's health and damage (-80% to +200% each) and every
