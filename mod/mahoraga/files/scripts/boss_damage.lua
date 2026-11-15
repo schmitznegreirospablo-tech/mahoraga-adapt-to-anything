@@ -4,6 +4,22 @@ dofile_once("mods/mahoraga/files/scripts/common.lua")
 -- Each turn of the wheel heals him fully and raises his max HP and all his damage,
 -- and some adaptations teach him a new technique (attacks sheet, unlock column).
 -- Your summoned Mahoraga adapts the same way.
+-- Adaptive mode (2.0): the most specific answer for this harm (the spell's own row, else its kind). He notices it
+-- at the same share of his max HP as in classic; a player's spell behind it is kept so he can copy it.
+function mh2_damage_received( me, damage, message, t, projectile )
+	local file = ( projectile ~= nil and projectile ~= 0 and EntityGetIsAlive( projectile ) ) and EntityGetFilename( projectile ) or nil
+	local keys = mh2_damage_keys( message, file, t )
+	local key = mh2_resolve( keys )
+	if key == nil or mh2_has( me, key ) then return end
+	local row = MAHORAGA_ADAPT[ t ]
+	local dmc = EntityGetFirstComponent( me, "DamageModelComponent" )
+	local progress = mh_get( me, "progress_" .. key, 0 ) + damage / ComponentGetValue2( dmc, "max_hp" ) * row.boss_progress_mult
+	mh_set( me, "progress_" .. key, progress )
+	if progress < row.boss_trigger_frac then return end
+	if file ~= nil and mh2_copy_allowed( file, mh_get_str( me, "v2_copies", "" ) ) then mh_set_str( me, "v2_copy_from_" .. key, file ) end
+	mh2_notice( me, keys, mh_is_summon( me ) and "summon" or "boss" )
+end
+
 function damage_received( damage, message, entity_thats_responsible, is_fatal, projectile_thats_responsible )
 	local me = GetUpdatedEntityID()
 	if damage <= 0 or is_fatal then return end
@@ -19,6 +35,7 @@ function damage_received( damage, message, entity_thats_responsible, is_fatal, p
 		print( "[mahoraga] unknown damage message: " .. tostring( message ) )
 		return
 	end
+	if mh_v2() then return mh2_damage_received( me, damage, message, t, projectile_thats_responsible ) end
 	if mh_get( me, "adapted_" .. t, 0 ) == 1 or mh_get( me, "adapt_at_" .. t, 0 ) > 0 then return end
 
 	-- he notices a source once boss_trigger_frac of his max HP of it has hit him (fire's rapid ticks count less);

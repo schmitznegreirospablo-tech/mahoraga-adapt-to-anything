@@ -21,8 +21,14 @@ end
 
 -- Adapting takes time (boss_damage.lua starts the countdowns): adapt to every kind whose countdown is over,
 -- and keep the wheel turning while any is still running.
-mh_tick_adapt_timers( me, function( e, t ) mh_apply_adaptation( e, t, summon and "summon" or "boss" ) end )
-if mh_get( me, "adapt_pending", 0 ) > 0 and now - mh_get( me, "wheel_spin", -1000 ) > 40 then mh_set( me, "wheel_spin", now ) end
+local v2 = mh_v2()   -- adaptive mode (2.0, Mod settings): v2/adapt.lua and v2/perceive.lua instead of the fixed list
+if v2 then
+	mh2_tick( me, summon and "summon" or "boss" )
+else
+	mh_tick_adapt_timers( me, function( e, t ) mh_apply_adaptation( e, t, summon and "summon" or "boss" ) end )
+end
+local turning = v2 and mh2_pending_count( me ) or mh_get( me, "adapt_pending", 0 )
+if turning > 0 and now - mh_get( me, "wheel_spin", -1000 ) > 40 then mh_set( me, "wheel_spin", now ) end
 
 local dmc = EntityGetFirstComponent( me, "DamageModelComponent" )
 
@@ -62,10 +68,12 @@ local px, py = EntityGetTransform( player )
 py = py - 6
 
 -- Your Mahoraga aims at the nearest enemy instead, keeps up with you and takes your adaptations.
+local tgt = player   -- who he is fighting (adaptive mode watches it)
 if summon then
 	if EntityHasTag( me, "enemy" ) then mh_make_ally( me ) end
 	if now % 30 == 0 then mh_summon_sync( me, player, "summon" ) end
 	local target = mh_summon_target( me, x, y, 450 )
+	tgt = target
 	if target ~= nil then
 		px, py = EntityGetTransform( target )
 		py = py - 6
@@ -130,10 +138,10 @@ local beat_fields = mh_get( me, "defense_fields", 0 ) == 1        -- untag
 local beat_protections = mh_get( me, "defense_protections", 0 ) == 1   -- pierce
 local beat_evasion = mh_get( me, "defense_evasion", 0 ) == 1      -- haste
 local attack_mult = 1   -- the running attack's damage_mult (set once the attack is known, below)
-local function shoot( pid, sx, sy, vx, vy )
-	local p = MAHORAGA_PROJECTILES[ pid ]
+-- any projectile file: his own (shoot) or a spell he copied from the player (adaptive mode)
+local function shoot_file( file, sx, sy, vx, vy )
 	if beat_evasion then vx, vy = vx * W.haste_speed_mult, vy * W.haste_speed_mult end
-	local e = shoot_projectile( me, p.file, sx, sy, vx, vy )
+	local e = shoot_projectile( me, file, sx, sy, vx, vy )
 	mh_scale_projectile( e, power * attack_mult )
 	if e ~= nil and beat_fields then EntityRemoveTag( e, "projectile" ) end   -- repulsion and slowing fields look for this tag
 	if e ~= nil and beat_protections then
@@ -171,12 +179,15 @@ local function shoot( pid, sx, sy, vx, vy )
 	end
 	return e
 end
+local function shoot( pid, sx, sy, vx, vy ) return shoot_file( MAHORAGA_PROJECTILES[ pid ].file, sx, sy, vx, vy ) end
 -- area damage dealt by script (punch, earthquake): with pierce, part of it also lands as curse damage
 local function hurt( e, amount, dtype, msg, ix, iy )
 	EntityInflictDamage( e, amount, dtype, msg, "NORMAL", ix, iy, me )
 	if beat_protections then EntityInflictDamage( e, amount * W.pierce_curse_frac, "DAMAGE_CURSE", "$damage_curse", "NONE", 0, 0, me ) end
 end
 local function unlocked( a )
+	if a.behavior == "copied" then return v2 and mh_get_str( me, "v2_copies", "" ) ~= "" end
+	if v2 then return a.unlock == "" or mh_get( me, "unlocked_" .. a.id, 0 ) == 1 end   -- attack pieces unlock them
 	if a.unlock == "" then return true end
 	if string.sub( a.unlock, 1, 8 ) == "defense:" then return mh_get( me, "defense_" .. string.sub( a.unlock, 9 ), 0 ) == 1 end
 	return mh_get( me, "adapted_" .. a.unlock, 0 ) == 1
@@ -196,7 +207,8 @@ if not summon then
 	local next_def = since > 0 and mh_next_defense( me, player ) or nil
 	if next_def ~= nil and now - since >= MAHORAGA_DEFENSES[ next_def ].adapt_seconds * 60 * mh_adapt_time_factor( me ) then
 		mh_set( me, "futile_since", 0 )
-		if mh_adapt_to_defense( me, player ) ~= nil then return end
+		if v2 then mh2_notice( me, { "defense:" .. next_def }, "boss" )
+		elseif mh_adapt_to_defense( me, player ) ~= nil then return end
 	end
 end-- Your Mahoraga's blasts can't hurt the player (summon_blast.lua), but fire burns anyone:
 -- he holds back Giant Napalm while the player is inside its fire circle.
@@ -207,6 +219,9 @@ local function safe_for_player( a )
 	local ppx, ppy = EntityGetTransform( player )
 	return ( ppx - px ) ^ 2 + ( ppy - py ) ^ 2 > 160 * 160
 end
+
+-- Adaptive mode: situations and status effects (v2/perceive.lua), and the blink/dig behaviours his pieces switched on.
+if v2 then mh2_perceive( me, px, py, tgt, summon, mh_get( me, "attack", 0 ) ~= 0 ) end
 
 -- Holy Shower keeps falling for its whole duration, alongside his other attacks.
 do
@@ -247,6 +262,7 @@ local function start_attack( pick )
 			end
 		end
 	end
+	if v2 then mh2_attack_started( me, tgt ) end
 	mh_set( me, "ready_" .. a.id, now + cd )
 	mh_set( me, "attack", pick )
 	mh_set( me, "attack_start", now )
@@ -478,6 +494,39 @@ elseif a.behavior == "blink_strike" then
 		end
 	end
 	if at > 14 then finish() end
+
+elseif a.behavior == "copied" then
+	-- a spell copied from the player, never fired back as it came: in a fan, a ring, a rain or after a blink
+	if at == 0 then
+		local files = {}
+		for f in string.gmatch( mh_get_str( me, "v2_copies", "" ), "[^\n]+" ) do table.insert( files, f ) end
+		SetRandomSeed( now + me, x - y )
+		local file, pattern, spd = files[ Random( 1, #files ) ], Random( 1, 4 ), 260
+		sound( a )
+		anim( a.animation )
+		local function fan( bx, by, n, deg )
+			local base = math.atan2( ay - by, ax - bx )
+			for i = 1, n do
+				local off = ( ( i - 1 ) / ( n - 1 ) - 0.5 ) * math.rad( deg )
+				shoot_file( file, bx, by, math.cos( base + off ) * spd, math.sin( base + off ) * spd )
+			end
+		end
+		if pattern == 1 then
+			fan( sx, sy, 5, 40 )
+		elseif pattern == 2 then
+			for i = 1, 12 do local ang = i * math.pi / 6; shoot_file( file, sx, sy, math.cos( ang ) * spd, math.sin( ang ) * spd ) end
+		elseif pattern == 3 then
+			for i = 1, 8 do shoot_file( file, ax + Random( -120, 120 ), ay - 160, Random( -10, 10 ), spd ) end
+		else
+			local side = ( ax >= x ) and 1 or -1
+			local nx, ny = ax + side * 34, ay + 6
+			EntityLoad( "data/entities/particles/poof_white_appear.xml", x, y - 20 )
+			EntitySetTransform( me, nx, ny, 0, -side, 1 )
+			EntityLoad( "data/entities/particles/poof_white_appear.xml", nx, ny - 20 )
+			fan( nx, ny - 26, 3, 30 )
+		end
+	end
+	if at > 20 then finish() end
 
 elseif a.behavior == "rain" then
 	if at == 0 then

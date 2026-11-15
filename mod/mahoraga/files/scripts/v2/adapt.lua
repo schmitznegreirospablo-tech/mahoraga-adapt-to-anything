@@ -48,11 +48,16 @@ function mh2_apply( e, key, who )
 		local fn = MH2_PIECES[ p.id ]
 		if fn ~= nil then fn( e, p.arg, who, key ) end
 	end
-	mh_set_str( e, "v2_done", ( mh_get_str( e, "v2_done", "" ) ~= "" and mh_get_str( e, "v2_done", "" ) or ";" ) .. key .. ";" )
+	local done = mh_get_str( e, "v2_done", "" )
+	mh_set_str( e, "v2_done", ( done ~= "" and done or ";" ) .. key .. ";" )
+	-- a studied defense is beaten, whatever its pieces were (mh_next_defense moves on to the next one)
+	local defense = string.match( key, "^defense:(.+)$" )
+	if defense ~= nil then mh_set( e, "defense_" .. defense, 1 ) end
 	if who == "player" then
 		GamePrint( "Your wheel turns: you adapted to " .. row.name .. "." )
 		return
 	end
+	MH2_PIECES.copy( e, "", who, key )   -- harm that came from a player's spell: he also learns the spell (v2/pieces.lua)
 	mh_wheel_turn( e )
 	local who_name = ( who == "summon" ) and "Your Mahoraga" or "Mahoraga"
 	GamePrint( row.message .. ( who == "summon" and " (your Mahoraga)" or "" ) )

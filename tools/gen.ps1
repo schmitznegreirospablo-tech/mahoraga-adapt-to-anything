@@ -42,7 +42,7 @@ foreach ($a in $S.attacks.rows) { if ($projIds -notcontains $a.projectile) { $pr
 $perkIds = $S.perks.rows | ForEach-Object { $_.id }
 foreach ($b in $S.boss.rows) { foreach ($rp in ($b.reward_perk -split ',')) { if ($perkIds -notcontains $rp) { $problems.Add("boss/$($b.id): reward_perk '$rp' not in perks") } } }
 foreach ($p in $S.perks.rows) { if ($p.adaptation_source -ne 'adaptation.player') { $problems.Add("perks/$($p.id): adaptation_source must be adaptation.player") } }
-$behaviors = 'fan_at_target','leap_then_blast','dash_digging','ring','lob_at_target','blast_at_self','rain','cut_storm','hold_above','earthquake','blink_strike'
+$behaviors = 'fan_at_target','leap_then_blast','dash_digging','ring','lob_at_target','blast_at_self','rain','cut_storm','hold_above','earthquake','blink_strike','copied'
 foreach ($a in $S.attacks.rows) { if ($behaviors -notcontains $a.behavior) { $problems.Add("attacks/$($a.id): behavior '$($a.behavior)' has no implementation") } }
 $animNames = $bossAnims | ForEach-Object { $_[0] }
 foreach ($a in $S.attacks.rows) { if ($animNames -notcontains $a.animation) { $problems.Add("attacks/$($a.id): animation '$($a.animation)' is not in the boss sprite") } }

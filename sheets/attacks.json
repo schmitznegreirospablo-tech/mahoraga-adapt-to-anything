@@ -1,6 +1,6 @@
 ﻿{
     "sheet":  "attacks",
-    "notes":  "animation: sprite animation played when the attack goes off (slam: on landing; charge, ring and cut_storm: repeated while it lasts). unlock: the adaptation type Mahoraga must have adapted to before he uses this attack (empty = from the start). offset_x: blast point in front of him (blast_at_self). area: half-width in pixels around the player that rain covers. warning: shown when the attack starts (empty = none). rain lasts repeats * repeat_gap_frames and runs alongside his other attacks. cut_storm: count huge cuts every repeat_gap_frames for repeats waves, crossing the area (half-width) around the target at random angles. hold_above: the projectile (a vanilla one, see projectiles.generate) appears offset_x px above his head, stands still and lasts its row\u0027s lifetime. earthquake: repeats waves every repeat_gap_frames; each wave shakes the screen, cracks the ground in the area and hits everything on the ground in it with the projectile row\u0027s damage. unlock \"defense:\u003cid\u003e\" = after adapting to that defense (defenses sheet). lob_at_target with count \u003e 1 spreads the throws spread_deg px apart around the target. blink_strike: he vanishes and reappears offset_x px behind the target, then fires count projectiles in a fan. damage_mult: this attack\u0027s projectiles deal this share of their usual damage (Phantom Step\u0027s three slashes land together, so they deal half).",
+    "notes":  "animation: sprite animation played when the attack goes off (slam: on landing; charge, ring and cut_storm: repeated while it lasts). unlock: the adaptation type Mahoraga must have adapted to before he uses this attack (empty = from the start). offset_x: blast point in front of him (blast_at_self). area: half-width in pixels around the player that rain covers. warning: shown when the attack starts (empty = none). rain lasts repeats * repeat_gap_frames and runs alongside his other attacks. cut_storm: count huge cuts every repeat_gap_frames for repeats waves, crossing the area (half-width) around the target at random angles. hold_above: the projectile (a vanilla one, see projectiles.generate) appears offset_x px above his head, stands still and lasts its row\u0027s lifetime. earthquake: repeats waves every repeat_gap_frames; each wave shakes the screen, cracks the ground in the area and hits everything on the ground in it with the projectile row\u0027s damage. unlock \"defense:\u003cid\u003e\" = after adapting to that defense (defenses sheet). lob_at_target with count \u003e 1 spreads the throws spread_deg px apart around the target. blink_strike: he vanishes and reappears offset_x px behind the target, then fires count projectiles in a fan. damage_mult: this attack\u0027s projectiles deal this share of their usual damage (Phantom Step\u0027s three slashes land together, so they deal half). copied (adaptive mode only): a spell he copied from the player, in a random pattern (fan, ring, rain or after a blink); projectile is unused and only there for the column.",
     "columns":  [
                     "id",
                     "name",
@@ -368,6 +368,29 @@
                      "warning":  "The wheel turns black...",
                      "sound_bank":  "data/audio/Desktop/projectiles.bank",
                      "sound_event":  "projectiles/enlightened_laser/launch_light",
+                     "damage_mult":  1
+                 },
+                 {
+                     "id":  "copied_spell",
+                     "name":  "Copied Spell",
+                     "phase":  1,
+                     "unlock":  "",
+                     "cooldown_frames":  360,
+                     "range_min":  0,
+                     "range_max":  400,
+                     "windup_frames":  20,
+                     "projectile":  "slash",
+                     "count":  1,
+                     "spread_deg":  0,
+                     "repeats":  1,
+                     "repeat_gap_frames":  0,
+                     "offset_x":  0,
+                     "area":  0,
+                     "behavior":  "copied",
+                     "animation":  "attack_ranged",
+                     "warning":  "",
+                     "sound_bank":  "data/audio/Desktop/projectiles.bank",
+                     "sound_event":  "player_projectiles/megalaser/launch",
                      "damage_mult":  1
                  }
              ]

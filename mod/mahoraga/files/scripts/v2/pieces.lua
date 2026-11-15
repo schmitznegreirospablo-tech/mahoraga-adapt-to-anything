@@ -107,14 +107,24 @@ MH2_PIECES = {
 		local copies = mh_get_str( e, "v2_copies", "" )
 		if not mh2_copy_allowed( file, copies ) then return end
 		mh_set_str( e, "v2_copies", copies ~= "" and ( copies .. "\n" .. file ) or file )
+		local spell = string.match( file, "([^/]+)%.xml$" ) or "spell"
+		GamePrintImportant( "Mahoraga learns your " .. spell:gsub( "_", " " ), "He will remake it his own way." )
 	end,
 }
 
--- Kills the child entities that carry a status effect matching match( name ) (how Noita holds effects on a creature).
-function mh2_remove_effects( e, match )
+-- Status effects sit on child entities (stains, potions, spells) or straight on the creature (auras).
+-- fn( name, holder, comp ) for each one; holder is the child entity, or e itself.
+function mh2_each_effect( e, fn )
+	for _, g in ipairs( EntityGetComponentIncludingDisabled( e, "GameEffectComponent" ) or {} ) do fn( ComponentGetValue2( g, "effect" ), e, g ) end
 	for _, child in ipairs( EntityGetAllChildren( e ) or {} ) do
-		for _, g in ipairs( EntityGetComponentIncludingDisabled( child, "GameEffectComponent" ) or {} ) do
-			if match( ComponentGetValue2( g, "effect" ) ) then EntityKill( child ) break end
-		end
+		for _, g in ipairs( EntityGetComponentIncludingDisabled( child, "GameEffectComponent" ) or {} ) do fn( ComponentGetValue2( g, "effect" ), child, g ) end
 	end
+end
+
+-- Removes every status effect whose name matches match( name ).
+function mh2_remove_effects( e, match )
+	mh2_each_effect( e, function( name, holder, comp )
+		if not match( name ) then return end
+		if holder == e then EntityRemoveComponent( e, comp ) else EntityKill( holder ) end
+	end )
 end
