@@ -84,4 +84,4 @@ MAHORAGA_V2 = {
   ["effect:RADIOACTIVE"] = { name = "toxic stain", message = "Toxic stains wash off Mahoraga harmlessly.", pieces = { { id = "immune_effect", arg = "RADIOACTIVE" }, { id = "immune", arg = "radioactive" } }, player_pieces = { { id = "immune_effect", arg = "RADIOACTIVE" } }, spins = 3 },
   ["effect:POISON"] = { name = "poisoning", message = "Poison stops spreading in Mahoraga's veins.", pieces = { { id = "immune_effect", arg = "POISON" }, { id = "immune", arg = "poison" } }, player_pieces = { { id = "immune_effect", arg = "POISON" } }, spins = 3 },
 }
-MAHORAGA_V2_PIECE_IDS = { "immune", "immune_material", "immune_effect", "enemy_perk", "player_perk", "speed", "jump", "fly", "heavy", "dig", "blink_chase", "gills", "shields", "strip_protection", "counter", "attack", "copy" }
+MAHORAGA_V2_PIECE_IDS = { "immune", "immune_material", "immune_effect", "enemy_perk", "player_perk", "speed", "jump", "fly", "heavy", "dig", "blink_chase", "gills", "shields", "strip_protection", "counter", "attack", "copy", "regen", "thorns", "aura", "cooldown", "extra_shots", "grow", "trail", "reflect", "homing", "hit_effect" }

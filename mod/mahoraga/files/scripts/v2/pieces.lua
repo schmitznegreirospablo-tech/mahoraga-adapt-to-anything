@@ -16,6 +16,36 @@ local function permanent_effect( e, name )
 end
 
 local function set_flag( var ) return function( e ) mh_set( e, var, 1 ) end end
+
+-- 2.1: a piece that several adaptations give adds up, up to a cap (world sheet v2_cap_*).
+-- how: "add" sums up to cap, "mul_up" multiplies up to cap, "mul_down" multiplies down to cap. Returns the new value.
+function mh2_stack( e, var, value, how, cap )
+	local v
+	if how == "add" then v = math.min( cap, mh_get( e, var, 0 ) + value )
+	elseif how == "mul_up" then v = math.min( cap, mh_get( e, var, 1 ) * value )
+	else v = math.max( cap, mh_get( e, var, 1 ) * value ) end
+	mh_set( e, var, v )
+	return v
+end
+
+-- grow: his sprites (not the health bar) and his hitbox scale with v2_grow.
+-- shortcut: special_scale is set at runtime; if the game ignores it mid-life only the hitbox grows (check in game).
+local function apply_grow( e, old, new )
+	for _, s in ipairs( EntityGetComponentIncludingDisabled( e, "SpriteComponent" ) or {} ) do
+		if not ComponentHasTag( s, "ui" ) then
+			ComponentSetValue2( s, "has_special_scale", true )
+			ComponentSetValue2( s, "special_scale_x", new )
+			ComponentSetValue2( s, "special_scale_y", new )
+			EntityRefreshSprite( e, s )
+		end
+	end
+	local hb = EntityGetFirstComponentIncludingDisabled( e, "HitboxComponent" )
+	if hb ~= nil then
+		for _, f in ipairs( { "aabb_min_x", "aabb_max_x", "aabb_min_y", "aabb_max_y" } ) do
+			ComponentSetValue2( hb, f, ComponentGetValue2( hb, f ) * new / old )
+		end
+	end
+end
 local COUNTER_VAR = { untag = "defense_fields", break_shield = "defense_shield", pierce = "defense_protections", haste = "defense_evasion" }
 
 MH2_PIECES = {
@@ -101,6 +131,22 @@ MH2_PIECES = {
 	counter = function( e, which ) mh_set( e, COUNTER_VAR[ which ], 1 ) end,
 
 	attack = function( e, id ) mh_set( e, "unlocked_" .. id, 1 ) end,
+
+	-- 2.1: changes to his body and fighting (v2/body.lua, boss_ai.lua and boss_damage.lua read the vars)
+	regen = function( e, frac ) mh2_stack( e, "v2_regen", tonumber( frac ), "add", MAHORAGA_WORLD.v2_cap_regen ) end,
+	thorns = function( e, frac ) mh2_stack( e, "v2_thorns", tonumber( frac ), "add", MAHORAGA_WORLD.v2_cap_thorns ) end,
+	cooldown = function( e, mult ) mh2_stack( e, "v2_cooldown", tonumber( mult ), "mul_down", MAHORAGA_WORLD.v2_cap_cooldown ) end,
+	extra_shots = function( e, n ) mh2_stack( e, "v2_extra_shots", tonumber( n ), "add", MAHORAGA_WORLD.v2_cap_extra_shots ) end,
+	reflect = function( e, chance ) mh2_stack( e, "v2_reflect", tonumber( chance ), "add", MAHORAGA_WORLD.v2_cap_reflect ) end,
+	grow = function( e, scale )
+		local old = mh_get( e, "v2_grow", 1 )
+		local new = mh2_stack( e, "v2_grow", tonumber( scale ), "mul_up", MAHORAGA_WORLD.v2_cap_grow )
+		if new ~= old then apply_grow( e, old, new ) end
+	end,
+	homing = set_flag( "v2_homing" ),
+	hit_effect = function( e, name ) mh_set_str( e, "v2_hit_effect", name ) end,
+	trail = function( e, material, who ) if who ~= "summon" then mh_set_str( e, "v2_trail", material ) end end,   -- would hurt the player
+	aura = function( e, kind ) add_to_list( e, "v2_aura", kind ) end,
 
 	copy = function( e, _, _, key )
 		local file = mh_get_str( e, "v2_copy_from_" .. key, "" )

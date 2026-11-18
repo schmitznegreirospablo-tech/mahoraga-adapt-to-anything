@@ -139,6 +139,11 @@ local beat_protections = mh_get( me, "defense_protections", 0 ) == 1   -- pierce
 local beat_evasion = mh_get( me, "defense_evasion", 0 ) == 1      -- haste
 local attack_mult = 1   -- the running attack's damage_mult (set once the attack is known, below)
 local radius_mult = mh_radius_mult( me )
+-- adaptive mode pieces (2.1): more projectiles in fans and rings, homing shots, a status effect on his hits
+local extra = v2 and mh_get( me, "v2_extra_shots", 0 ) or 0
+local function many( n ) return n > 1 and n + extra or n end
+local homing = v2 and mh_get( me, "v2_homing", 0 ) == 1
+local hit_file = v2 and mh2_hit_effect_file( me ) or ""
 -- any projectile file: his own (shoot) or a spell he copied from the player (adaptive mode)
 local function shoot_file( file, sx, sy, vx, vy )
 	if beat_evasion then vx, vy = vx * W.haste_speed_mult, vy * W.haste_speed_mult end
@@ -148,6 +153,13 @@ local function shoot_file( file, sx, sy, vx, vy )
 		local pc = EntityGetFirstComponentIncludingDisabled( e, "ProjectileComponent" )
 		local r = pc ~= nil and ComponentObjectGetValue2( pc, "config_explosion", "explosion_radius" ) or 0
 		if r > 0 then ComponentObjectSetValue2( pc, "config_explosion", "explosion_radius", r * radius_mult ) end
+	end
+	if e ~= nil and homing then
+		EntityAddComponent2( e, "HomingComponent", { target_tag = summon and "enemy" or "player_unit", homing_targeting_coeff = 30, detect_distance = 350, homing_velocity_multiplier = 1 } )
+	end
+	if e ~= nil and hit_file ~= "" then
+		local pc = EntityGetFirstComponentIncludingDisabled( e, "ProjectileComponent" )
+		if pc ~= nil then ComponentSetValue2( pc, "damage_game_effect_entities", ( ComponentGetValue2( pc, "damage_game_effect_entities" ) or "" ) .. hit_file .. "," ) end
 	end
 	if e ~= nil and beat_fields then EntityRemoveTag( e, "projectile" ) end   -- repulsion and slowing fields look for this tag
 	if e ~= nil and beat_protections then
@@ -189,6 +201,7 @@ local function shoot( pid, sx, sy, vx, vy ) return shoot_file( MAHORAGA_PROJECTI
 -- area damage dealt by script (punch, earthquake): with pierce, part of it also lands as curse damage
 local function hurt( e, amount, dtype, msg, ix, iy )
 	EntityInflictDamage( e, amount, dtype, msg, "NORMAL", ix, iy, me )
+	if hit_file ~= "" and not ( summon and mh_is_ally( e, player ) ) then LoadGameEffectEntityTo( e, hit_file ) end
 	if beat_protections then EntityInflictDamage( e, amount * W.pierce_curse_frac, "DAMAGE_CURSE", "$damage_curse", "NONE", 0, 0, me ) end
 end
 local function unlocked( a )
@@ -227,7 +240,10 @@ local function safe_for_player( a )
 end
 
 -- Adaptive mode: situations and status effects (v2/perceive.lua), and the blink/dig behaviours his pieces switched on.
-if v2 then mh2_perceive( me, px, py, tgt, summon, mh_get( me, "attack", 0 ) ~= 0 ) end
+if v2 then
+	mh2_perceive( me, px, py, tgt, summon, mh_get( me, "attack", 0 ) ~= 0 )
+	mh2_body_tick( me, summon, player )   -- regen, aura, trail, reflect (v2/body.lua)
+end
 
 -- Holy Shower keeps falling for its whole duration, alongside his other attacks.
 do
@@ -257,6 +273,7 @@ local function start_attack( pick )
 	local cd = a.cooldown_frames
 	if phase == 2 then cd = cd * B.phase2_cooldown_mult end
 	if beat_evasion then cd = cd * W.haste_cooldown_mult end
+	if v2 then cd = cd * mh_get( me, "v2_cooldown", 1 ) end   -- cooldown pieces (2.1)
 	if not summon then
 		-- the futility clock starts with his first attack since he last hurt the player; adapted to shields, every attack drains them
 		if mh_get( me, "futile_since", 0 ) == 0 then mh_set( me, "futile_since", now ) end
@@ -322,9 +339,10 @@ if a.behavior == "fan_at_target" then
 		anim( a.animation )
 		local base = math.atan2( ay - sy, ax - sx )
 		local spd = MAHORAGA_PROJECTILES[ a.projectile ].speed
-		for i = 1, a.count do
+		local n = many( a.count )
+		for i = 1, n do
 			local off = 0
-			if a.count > 1 then off = ( ( i - 1 ) / ( a.count - 1 ) - 0.5 ) * math.rad( a.spread_deg ) end
+			if n > 1 then off = ( ( i - 1 ) / ( n - 1 ) - 0.5 ) * math.rad( a.spread_deg ) end
 			shoot( a.projectile, sx, sy, math.cos( base + off ) * spd, math.sin( base + off ) * spd )
 		end
 	end
@@ -369,9 +387,10 @@ elseif a.behavior == "ring" then
 		sound( a )
 		anim( a.animation )
 		local spd = MAHORAGA_PROJECTILES[ a.projectile ].speed
-		local rot = ( at / a.repeat_gap_frames ) * math.pi / a.count
-		for i = 1, a.count do
-			local ang = rot + ( i - 1 ) * math.rad( a.spread_deg ) / a.count
+		local n = many( a.count )
+		local rot = ( at / a.repeat_gap_frames ) * math.pi / n
+		for i = 1, n do
+			local ang = rot + ( i - 1 ) * math.rad( a.spread_deg ) / n
 			shoot( a.projectile, x, y - 26, math.cos( ang ) * spd, math.sin( ang ) * spd )
 		end
 	end
@@ -494,8 +513,9 @@ elseif a.behavior == "blink_strike" then
 		local p = MAHORAGA_PROJECTILES[ a.projectile ]
 		local bx, by = nx, ny - 26
 		local base = math.atan2( ay - by, ax - bx )
-		for i = 1, a.count do
-			local off = ( a.count > 1 ) and ( ( ( i - 1 ) / ( a.count - 1 ) - 0.5 ) * math.rad( a.spread_deg ) ) or 0
+		local n = many( a.count )
+		for i = 1, n do
+			local off = ( n > 1 ) and ( ( ( i - 1 ) / ( n - 1 ) - 0.5 ) * math.rad( a.spread_deg ) ) or 0
 			shoot( a.projectile, bx, by, math.cos( base + off ) * p.speed, math.sin( base + off ) * p.speed )
 		end
 	end
@@ -518,9 +538,9 @@ elseif a.behavior == "copied" then
 			end
 		end
 		if pattern == 1 then
-			fan( sx, sy, 5, 40 )
+			fan( sx, sy, many( 5 ), 40 )
 		elseif pattern == 2 then
-			for i = 1, 12 do local ang = i * math.pi / 6; shoot_file( file, sx, sy, math.cos( ang ) * spd, math.sin( ang ) * spd ) end
+			local m = many( 12 ); for i = 1, m do local ang = i * 2 * math.pi / m; shoot_file( file, sx, sy, math.cos( ang ) * spd, math.sin( ang ) * spd ) end
 		elseif pattern == 3 then
 			for i = 1, 8 do shoot_file( file, ax + Random( -120, 120 ), ay - 160, Random( -10, 10 ), spd ) end
 		else
@@ -529,7 +549,7 @@ elseif a.behavior == "copied" then
 			EntityLoad( "data/entities/particles/poof_white_appear.xml", x, y - 20 )
 			EntitySetTransform( me, nx, ny, 0, -side, 1 )
 			EntityLoad( "data/entities/particles/poof_white_appear.xml", nx, ny - 20 )
-			fan( nx, ny - 26, 3, 30 )
+			fan( nx, ny - 26, many( 3 ), 30 )
 		end
 	end
 	if at > 20 then finish() end

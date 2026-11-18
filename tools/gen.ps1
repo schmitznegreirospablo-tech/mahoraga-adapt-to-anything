@@ -76,7 +76,7 @@ foreach ($p in $S.perks.rows) { CheckFile "perks/$($p.id)" $p.ui_icon; CheckFile
 foreach ($d in $S.dogs.rows) { CheckFile "dogs/$($d.id)" $d.sprite }
 foreach ($w in $S.world.rows) { if ($w.kind -eq 'pixel_scene') { CheckFile "world/$($w.id)" $w.target } }
 # adaptive mode (2.0): keys, pieces and their arguments, checked against the game's own perks and status effects
-$pieceIds = 'immune','immune_material','immune_effect','enemy_perk','player_perk','speed','jump','fly','heavy','dig','blink_chase','gills','shields','strip_protection','counter','attack','copy'
+$pieceIds = 'immune','immune_material','immune_effect','enemy_perk','player_perk','speed','jump','fly','heavy','dig','blink_chase','gills','shields','strip_protection','counter','attack','copy','regen','thorns','aura','cooldown','extra_shots','grow','trail','reflect','homing','hit_effect'
 function ParsePieces($s) {
   foreach ($part in ($s -split ';')) {
     if (-not $part) { continue }
@@ -93,6 +93,8 @@ $effects = @{}
 foreach ($f in Get-ChildItem (Join-Path $root 'vanilla\data\entities\misc') -Recurse -Filter '*.xml') {
   foreach ($m in [regex]::Matches((Get-Content $f.FullName -Raw), 'effect="([A-Z_]+)"')) { $effects[$m.Groups[1].Value] = $true }
 }
+$materials = @{}
+foreach ($m in [regex]::Matches((Get-Content (Join-Path $root 'vanilla\data\materials.xml') -Raw), '<(?:CellData|CellDataChild)[^>]*?\sname="([a-z0-9_]+)"')) { $materials[$m.Groups[1].Value] = $true }
 $seenKeys = @{}
 foreach ($r in $S.adaptations_v2.rows) {
   $o = "adaptations_v2/$($r.key)"
@@ -114,7 +116,10 @@ foreach ($r in $S.adaptations_v2.rows) {
       'player_perk' { if (-not $vanillaPerks.ContainsKey($a)) { $problems.Add("${o}: player_perk '$a' is not a perk of the game") } }
       'counter' { if (@('untag','break_shield','pierce','haste') -notcontains $a) { $problems.Add("${o}: counter '$a' unknown") } }
       'attack' { if ($attackIds -notcontains $a) { $problems.Add("${o}: attack '$a' not in attacks") } }
-      { $_ -in 'speed','jump','blink_chase' } { $num = 0.0; if (-not [double]::TryParse($a, [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$num)) { $problems.Add("${o}: $($pc.id) needs a number") } }
+      'aura' { if (@('fire','freeze','electric','poison') -notcontains $a) { $problems.Add("${o}: aura '$a' unknown (fire, freeze, electric, poison)") } }
+      'hit_effect' { if (-not (Test-Path (Join-Path $root ('vanilla\data\entities\misc\effect_' + $a.ToLower() + '.xml')))) { $problems.Add("${o}: hit_effect '$a' has no data/entities/misc/effect_<name>.xml") } }
+      'trail' { if (-not $materials[$a]) { $problems.Add("${o}: trail '$a' is not a material of the game") } }
+      { $_ -in 'speed','jump','blink_chase','regen','thorns','cooldown','extra_shots','grow','reflect' } { $num = 0.0; if (-not [double]::TryParse($a, [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$num)) { $problems.Add("${o}: $($pc.id) needs a number") } }
       default { if ($pieceIds -notcontains $pc.id) { $problems.Add("${o}: piece '$($pc.id)' has no implementation") } }
     }
   }

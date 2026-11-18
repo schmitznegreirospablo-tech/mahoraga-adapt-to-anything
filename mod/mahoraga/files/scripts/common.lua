@@ -549,3 +549,4 @@ end
 -- Adaptive mode (2.0): timers and pieces (v2/adapt.lua), situations and status effects (v2/perceive.lua).
 dofile_once("mods/mahoraga/files/scripts/v2/adapt.lua")
 dofile_once("mods/mahoraga/files/scripts/v2/perceive.lua")
+dofile_once("mods/mahoraga/files/scripts/v2/body.lua")   -- 2.1: regen, aura, trail, reflect
