@@ -39,4 +39,12 @@ MAHORAGA_WORLD = {
   v2_cap_reflect = 0.6,
   v2_aura_radius = 50,
   v2_reflect_radius = 40,
+  v2_above_px = 80,
+  v2_above_seconds = 4,
+  v2_teleport_px = 120,
+  v2_teleport_count = 3,
+  v2_teleport_window = 20,
+  v2_heal_frac = 0.05,
+  v2_heal_count = 3,
+  v2_heal_window = 30,
 }

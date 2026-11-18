@@ -48,6 +48,60 @@ local function set_dig( me, on )
 	if c ~= nil then EntitySetComponentIsEnabled( me, c, on ) end
 end
 
+-- 2.1: records an event (frame now) in the string var; true when this makes `need` events within window_frames
+-- (the list then starts over). Frames are kept as "f;f;f".
+function mh2_count_event( e, var, now, window_frames, need )
+	local kept = {}
+	for f in string.gmatch( mh_get_str( e, var, "" ), "[^;]+" ) do
+		if now - tonumber( f ) <= window_frames then table.insert( kept, f ) end
+	end
+	table.insert( kept, tostring( now ) )
+	if #kept >= need then
+		mh_set_str( e, var, "" )
+		return true
+	end
+	mh_set_str( e, var, table.concat( kept, ";" ) )
+	return false
+end
+
+-- 2.1: the target staying above him, teleporting again and again, healing again and again.
+local function watch_target( me, target, x, y, now, who )
+	if target == nil or target == 0 or not EntityGetIsAlive( target ) then return end
+	local W = MAHORAGA_WORLD
+	local tx, ty = EntityGetTransform( target )
+	if ty < y - W.v2_above_px then
+		local since = mh_get( me, "v2_above_since", 0 )
+		if since == 0 then mh_set( me, "v2_above_since", now )
+		elseif now - since >= W.v2_above_seconds * 60 then
+			mh2_notice( me, { "situation:above" }, who )
+			mh_set( me, "v2_above_since", 0 )
+		end
+	else
+		mh_set( me, "v2_above_since", 0 )
+	end
+	-- a jump in position between two checks (10 frames) far beyond running speed; a new target is not a jump
+	local lx, ly = mh_get( me, "v2_last_tx", tx ), mh_get( me, "v2_last_ty", ty )
+	if mh_get( me, "v2_last_target", 0 ) == target and ( tx - lx ) ^ 2 + ( ty - ly ) ^ 2 > W.v2_teleport_px ^ 2 then
+		if mh2_count_event( me, "v2_tp_events", now, W.v2_teleport_window * 60, W.v2_teleport_count ) then
+			mh2_notice( me, { "situation:teleport" }, who )
+		end
+	end
+	local dmc = EntityGetFirstComponent( target, "DamageModelComponent" )
+	if dmc ~= nil then
+		local thp, tmax = ComponentGetValue2( dmc, "hp" ), ComponentGetValue2( dmc, "max_hp" )
+		local last = mh_get( me, "v2_last_thp", thp )
+		if mh_get( me, "v2_last_target", 0 ) == target and thp - last >= tmax * W.v2_heal_frac then
+			if mh2_count_event( me, "v2_heal_events", now, W.v2_heal_window * 60, W.v2_heal_count ) then
+				mh2_notice( me, { "situation:healing" }, who )
+			end
+		end
+		mh_set( me, "v2_last_thp", thp )
+	end
+	mh_set( me, "v2_last_tx", tx )
+	mh_set( me, "v2_last_ty", ty )
+	mh_set( me, "v2_last_target", target )
+end
+
 function mh2_perceive( me, px, py, target, summon, attacking )
 	local now, W = GameGetFrameNum(), MAHORAGA_WORLD
 	local who = summon and "summon" or "boss"
@@ -73,6 +127,7 @@ function mh2_perceive( me, px, py, target, summon, attacking )
 
 	if now % 10 ~= 0 then return end
 	scan_effects( me, who )
+	watch_target( me, target, x, y, now, who )
 
 	-- fleeing: the player stays beyond v2_flee_distance and keeps getting farther for v2_flee_seconds (boss only)
 	if not summon then

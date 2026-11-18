@@ -105,7 +105,7 @@ foreach ($r in $S.adaptations_v2.rows) {
   elseif ($r.key -match '^damage:(.+)$') { if ($adaptTypes -notcontains $Matches[1]) { $problems.Add("${o}: '$($Matches[1])' is not an adaptation type") } }
   elseif ($r.key -match '^effect:(.+)$') { if (-not $effects[$Matches[1]]) { $problems.Add("${o}: '$($Matches[1])' is not a status effect of the game") } }
   elseif ($r.key -match '^defense:(.+)$') { if ($defenseIds -notcontains $Matches[1]) { $problems.Add("${o}: '$($Matches[1])' is not a defense") } }
-  elseif ($r.key -notmatch '^situation:(flee|stuck|immune_target)$') { $problems.Add("${o}: unknown kind of key") }
+  elseif ($r.key -notmatch '^situation:(flee|stuck|immune_target|above|allies|teleport|healing)$') { $problems.Add("${o}: unknown kind of key") }
   foreach ($pc in @(ParsePieces $r.pieces) + @(ParsePieces $r.player_pieces)) {
     $a = $pc.arg
     switch ($pc.id) {

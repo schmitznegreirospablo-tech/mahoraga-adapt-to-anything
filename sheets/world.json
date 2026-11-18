@@ -316,6 +316,62 @@
                      "target":  "v2",
                      "value":  40,
                      "detail":  "adaptive mode (2.1): projectiles closer than this (px) can be sent back by reflect"
+                 },
+                 {
+                     "id":  "v2_above_px",
+                     "kind":  "number",
+                     "target":  "v2",
+                     "value":  80,
+                     "detail":  "adaptive mode (2.1): the target counts as above him when higher than this (px) ..."
+                 },
+                 {
+                     "id":  "v2_above_seconds",
+                     "kind":  "number",
+                     "target":  "v2",
+                     "value":  4,
+                     "detail":  "... for this many seconds in a row"
+                 },
+                 {
+                     "id":  "v2_teleport_px",
+                     "kind":  "number",
+                     "target":  "v2",
+                     "value":  120,
+                     "detail":  "adaptive mode (2.1): the target moving more than this (px) between two checks counts as a teleport ..."
+                 },
+                 {
+                     "id":  "v2_teleport_count",
+                     "kind":  "number",
+                     "target":  "v2",
+                     "value":  3,
+                     "detail":  "... and this many teleports ..."
+                 },
+                 {
+                     "id":  "v2_teleport_window",
+                     "kind":  "number",
+                     "target":  "v2",
+                     "value":  20,
+                     "detail":  "... within this many seconds make him adapt"
+                 },
+                 {
+                     "id":  "v2_heal_frac",
+                     "kind":  "number",
+                     "target":  "v2",
+                     "value":  0.05,
+                     "detail":  "adaptive mode (2.1): the target\u0027s health rising by this share of its max counts as a heal ..."
+                 },
+                 {
+                     "id":  "v2_heal_count",
+                     "kind":  "number",
+                     "target":  "v2",
+                     "value":  3,
+                     "detail":  "... and this many heals ..."
+                 },
+                 {
+                     "id":  "v2_heal_window",
+                     "kind":  "number",
+                     "target":  "v2",
+                     "value":  30,
+                     "detail":  "... within this many seconds make him adapt"
                  }
              ]
 }
