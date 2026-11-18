@@ -143,6 +143,8 @@ local radius_mult = mh_radius_mult( me )
 local extra = v2 and mh_get( me, "v2_extra_shots", 0 ) or 0
 local function many( n ) return n > 1 and n + extra or n end
 local homing = v2 and mh_get( me, "v2_homing", 0 ) == 1
+local NO_HOMING = { hold_above = true, sweep_beam = true, spin_ring = true, ground_line = true }
+local shot_homes = true   -- false while an attack whose shape homing would break is running (set below)
 local hit_file = v2 and mh2_hit_effect_file( me ) or ""
 -- any projectile file: his own (shoot) or a spell he copied from the player (adaptive mode)
 local function shoot_file( file, sx, sy, vx, vy )
@@ -154,7 +156,8 @@ local function shoot_file( file, sx, sy, vx, vy )
 		local r = pc ~= nil and ComponentObjectGetValue2( pc, "config_explosion", "explosion_radius" ) or 0
 		if r > 0 then ComponentObjectSetValue2( pc, "config_explosion", "explosion_radius", r * radius_mult ) end
 	end
-	if e ~= nil and homing then
+	-- only shots that fly: blasts, the still black hole and the beam, ring and ice line keep their shape
+	if e ~= nil and homing and shot_homes and vx * vx + vy * vy > 100 * 100 then
 		EntityAddComponent2( e, "HomingComponent", { target_tag = summon and "enemy" or "player_unit", homing_targeting_coeff = 30, detect_distance = 350, homing_velocity_multiplier = 1 } )
 	end
 	if e ~= nil and hit_file ~= "" then
@@ -317,6 +320,7 @@ end
 
 local a = MAHORAGA_ATTACKS[ MAHORAGA_ATTACKS_ORDER[ cur ] ]
 attack_mult = a.damage_mult
+shot_homes = not NO_HOMING[ a.behavior ]
 local t = now - started
 local ax, ay = mh_get( me, "aim_x", px ), mh_get( me, "aim_y", py )
 local sx, sy = x, y - 26
