@@ -84,15 +84,16 @@ save( sprite( 10, 10, function( px )
 	px( 6, 4, PALE ); px( 5, 4, PALE )
 end ), "chain_hook" )
 
--- Ice Lances: a spike of ice pointing up, pale edges and a dark blue core line
-save( sprite( 8, 28, function( px, w, h )
-	for y = 0, h - 1 do
-		local half = 0.5 + 3.5 * y / ( h - 1 )
-		for x = 0, w - 1 do
-			local d = math.abs( x - 3.5 )
+-- Ice Lances: a spike of ice pointing right (projectiles turn with their flight: shot upwards it points up),
+-- pale edges and a dark blue core line
+save( sprite( 28, 8, function( px, w, h )
+	for x = 0, w - 1 do
+		local half = 0.5 + 3.5 * ( w - 1 - x ) / ( w - 1 )
+		for y = 0, h - 1 do
+			local d = math.abs( y - 3.5 )
 			if d <= half then
 				local c = { 170, 220, 255 }
-				if d > half - 1 then c = { 235, 248, 255 } elseif math.abs( x - 3.5 ) < 0.6 then c = { 90, 150, 220 } end
+				if d > half - 1 then c = { 235, 248, 255 } elseif d < 0.6 then c = { 90, 150, 220 } end
 				px( x, y, c )
 			end
 		end

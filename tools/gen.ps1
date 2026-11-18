@@ -42,7 +42,7 @@ foreach ($a in $S.attacks.rows) { if ($projIds -notcontains $a.projectile) { $pr
 $perkIds = $S.perks.rows | ForEach-Object { $_.id }
 foreach ($b in $S.boss.rows) { foreach ($rp in ($b.reward_perk -split ',')) { if ($perkIds -notcontains $rp) { $problems.Add("boss/$($b.id): reward_perk '$rp' not in perks") } } }
 foreach ($p in $S.perks.rows) { if ($p.adaptation_source -ne 'adaptation.player') { $problems.Add("perks/$($p.id): adaptation_source must be adaptation.player") } }
-$behaviors = 'fan_at_target','leap_then_blast','dash_digging','ring','lob_at_target','blast_at_self','rain','cut_storm','hold_above','earthquake','blink_strike','copied'
+$behaviors = 'fan_at_target','leap_then_blast','dash_digging','ring','lob_at_target','blast_at_self','rain','cut_storm','hold_above','earthquake','blink_strike','copied','sweep_beam','sky_drop','spin_ring','chain_pull','ground_line','seal_strike'
 foreach ($a in $S.attacks.rows) { if ($behaviors -notcontains $a.behavior) { $problems.Add("attacks/$($a.id): behavior '$($a.behavior)' has no implementation") } }
 $animNames = $bossAnims | ForEach-Object { $_[0] }
 foreach ($a in $S.attacks.rows) { if ($animNames -notcontains $a.animation) { $problems.Add("attacks/$($a.id): animation '$($a.animation)' is not in the boss sprite") } }
@@ -52,7 +52,7 @@ $defenseIds = $S.defenses.rows | ForEach-Object { $_.id }
 foreach ($a in $S.attacks.rows) {
   if (-not $a.unlock) { continue }
   if ($a.unlock -like 'defense:*') { if ($defenseIds -notcontains $a.unlock.Substring(8)) { $problems.Add("attacks/$($a.id): unlock '$($a.unlock)' is not a defense") } }
-  elseif ($adaptTypes -notcontains $a.unlock) { $problems.Add("attacks/$($a.id): unlock '$($a.unlock)' is not an adaptation type") }
+  elseif ($a.unlock -ne 'piece' -and $adaptTypes -notcontains $a.unlock) { $problems.Add("attacks/$($a.id): unlock '$($a.unlock)' is not an adaptation type") }
 }
 $counters = 'untag','break_shield','pierce','sense','haste'
 foreach ($d in $S.defenses.rows) { if ($counters -notcontains $d.counter) { $problems.Add("defenses/$($d.id): counter '$($d.counter)' has no implementation") } }

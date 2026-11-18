@@ -20,3 +20,10 @@ T.eq( n >= 60 and n <= 100, true, "row count " .. n )
 T.eq( materials >= 8, true, "materials " .. materials )
 T.eq( spells >= 20, true, "spells " .. spells )
 T.eq( effects >= 15, true, "effects " .. effects )
+
+-- test_new_attacks_exist (2.1): taught by attack pieces, never by the classic unlock column
+dofile_once( "mods/mahoraga/files/generated/attack_data.lua" )
+for _, id in ipairs( { "wheel_ray", "sky_fall", "spinning_cut", "wheel_chain", "ice_lances", "sealed_wound" } ) do
+	T.eq( MAHORAGA_ATTACKS[ id ] ~= nil, true, "attack " .. id )
+	T.eq( MAHORAGA_ATTACKS[ id ].unlock, "piece", id .. " is unlocked by a piece only" )
+end

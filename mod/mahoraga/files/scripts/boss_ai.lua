@@ -562,6 +562,147 @@ elseif a.behavior == "rain" then
 		mh_set( me, "rain_until", now + a.repeats * a.repeat_gap_frames )
 	end
 	if at > 10 then finish() end
+
+-- 2.1 attacks (adaptive mode, learned through attack pieces)
+elseif a.behavior == "sweep_beam" then
+	-- Wheel Ray: a beam of light from his hand sweeping 90 degrees across where the target stood
+	if at % a.repeat_gap_frames == 0 and at < a.repeats * a.repeat_gap_frames then
+		if at == 0 then sound( a ) end
+		anim( a.animation )
+		local step = at / a.repeat_gap_frames
+		local ang = math.atan2( ay - sy, ax - sx ) + math.rad( -45 + 90 * step / math.max( 1, a.repeats - 1 ) )
+		local dx, dy = math.cos( ang ), math.sin( ang )
+		for i = 1, many( a.count ) do shoot( a.projectile, sx + dx * 14 * i, sy + dy * 14 * i, dx, dy ) end
+	end
+	if at >= a.repeats * a.repeat_gap_frames then finish() end
+
+elseif a.behavior == "sky_drop" then
+	-- Sky Fall: up into the sky, then down on the target in a streak of light, bursting where he lands
+	local falling = mh_get( me, "sky_fall_at", 0 )
+	if at == 0 then
+		mh_set( me, "sky_fall_at", 0 )
+		if cdc ~= nil then ComponentSetValue2( cdc, "mVelocity", 0, -420 ) end
+		GamePlayAnimation( me, "jump_up", 10 )
+	elseif falling == 0 then
+		local vy = 0
+		if cdc ~= nil then vy = select( 2, ComponentGetValue2( cdc, "mVelocity" ) ) end
+		if ( at >= 8 and vy >= 0 ) or at >= 40 then
+			mh_set( me, "sky_fall_at", at )
+			local fx = x
+			if RaytracePlatforms( x, y - 46, x, y - 106 ) then   -- a low ceiling: he steps through space above the target
+				EntityLoad( "data/entities/particles/poof_white_appear.xml", x, y - 20 )
+				EntitySetTransform( me, ax, ay - 200 )
+				EntityLoad( "data/entities/particles/poof_white_appear.xml", ax, ay - 220 )
+				fx = ax
+			end
+			if cdc ~= nil then ComponentSetValue2( cdc, "mVelocity", math.max( -300, math.min( 300, ( ax - fx ) * 2 ) ), 520 ) end
+		end
+	else
+		if at % 3 == 0 then EntityLoad( "mods/mahoraga/files/entities/fx_sky_trail.xml", x, y - 10 ) end
+		local grounded = cdc ~= nil and ComponentGetValue2( cdc, "is_on_ground" )
+		if ( grounded and at > falling + 4 ) or at > 120 then
+			sound( a )
+			anim( a.animation )
+			shoot( a.projectile, x, y - 2, 0, 0 )
+			GameScreenshake( 60, x, y )
+			mh_set( me, "sky_fall_at", 0 )
+			finish()
+		end
+	end
+
+elseif a.behavior == "spin_ring" then
+	-- Spinning Cut: blades whirl around him on two rings, hitting everything close
+	if at % a.repeat_gap_frames == 0 and at < a.repeats * a.repeat_gap_frames then
+		sound( a )
+		anim( a.animation )
+		local n = many( a.count )
+		local spd = MAHORAGA_PROJECTILES[ a.projectile ].speed
+		for i = 1, n do
+			local ang = at * 0.15 + ( i - 1 ) * 2 * math.pi / n
+			local r = ( i % 2 == 0 ) and 55 or 30
+			shoot( a.projectile, x + math.cos( ang ) * r, y - 20 + math.sin( ang ) * r, -math.sin( ang ) * spd, math.cos( ang ) * spd )
+		end
+	end
+	if at >= a.repeats * a.repeat_gap_frames then finish() end
+
+elseif a.behavior == "chain_pull" then
+	-- Wheel Chain: a hook flies at the target on a golden chain; if it reaches the target, the chain drags it to him
+	local hook = mh_get( me, "chain_hook", 0 )
+	if at == 0 then
+		sound( a )
+		anim( a.animation )
+		local p = MAHORAGA_PROJECTILES[ a.projectile ]
+		local ang = math.atan2( ay - sy, ax - sx )
+		hook = shoot( a.projectile, sx, sy, math.cos( ang ) * p.speed, math.sin( ang ) * p.speed ) or 0
+		mh_set( me, "chain_hook", hook )
+		mh_set( me, "chain_hx", sx )
+		mh_set( me, "chain_hy", sy )
+	end
+	local hx, hy = mh_get( me, "chain_hx", sx ), mh_get( me, "chain_hy", sy )
+	local alive = hook ~= 0 and EntityGetIsAlive( hook )
+	if alive then
+		hx, hy = EntityGetTransform( hook )
+		mh_set( me, "chain_hx", hx )
+		mh_set( me, "chain_hy", hy )
+		local d = math.sqrt( ( hx - sx ) ^ 2 + ( hy - sy ) ^ 2 ) + 0.01
+		for s = 10, d, 10 do EntityLoad( "mods/mahoraga/files/entities/fx_chain_link.xml", sx + ( hx - sx ) * s / d, sy + ( hy - sy ) * s / d ) end
+	end
+	-- the hook dies on whatever it hits: if that was the target (or it is right there), pull
+	local victim = tgt
+	local caught = false
+	if victim ~= nil and victim ~= 0 and EntityGetIsAlive( victim ) and not ( summon and mh_is_ally( victim, player ) ) then
+		local vx, vy = EntityGetTransform( victim )
+		caught = ( vx - hx ) ^ 2 + ( vy - 6 - hy ) ^ 2 < ( alive and 14 or 24 ) ^ 2
+		if caught then
+			local vd = math.sqrt( ( x - vx ) ^ 2 + ( y - vy ) ^ 2 ) + 0.01
+			local vcd = EntityGetFirstComponent( victim, "CharacterDataComponent" )
+			if vcd ~= nil then ComponentSetValue2( vcd, "mVelocity", ( x - vx ) / vd * 380, ( y - vy ) / vd * 380 - 60 ) end
+		end
+	end
+	if caught or not alive or at >= 40 then
+		if alive then EntityKill( hook ) end
+		mh_set( me, "chain_hook", 0 )
+		finish()
+	end
+
+elseif a.behavior == "ground_line" then
+	-- Ice Lances: spikes of ice burst from the floor one after another, from him to the target
+	local n = many( a.count )
+	if at % a.repeat_gap_frames == 0 and at < n * a.repeat_gap_frames then
+		local i = at / a.repeat_gap_frames + 1
+		if i == 1 then sound( a ); anim( a.animation ) end
+		local dir = ( ax < x ) and -1 or 1
+		local dist = math.min( a.range_max, math.abs( ax - x ) + 30 )
+		local lx = x + dir * i * dist / n
+		local hit, _, hy = RaytracePlatforms( lx, y - 20, lx, y + 60 )
+		local fy = hit and hy or y
+		shoot( a.projectile, lx, fy + 4, 0, -MAHORAGA_PROJECTILES[ a.projectile ].speed )
+		for _, e in ipairs( EntityGetInRadiusWithTag( lx, fy - 16, 14, "mortal" ) or {} ) do
+			if e ~= me and not mh2_is_mahoraga( e ) and not ( summon and mh_is_ally( e, player ) ) then
+				local c = GetGameEffectLoadTo( e, "FROZEN", false )
+				if c ~= nil then ComponentSetValue2( c, "frames", 30 ) end
+			end
+		end
+	end
+	if at >= n * a.repeat_gap_frames then finish() end
+
+elseif a.behavior == "seal_strike" then
+	-- Sealed Wound: a close blow that leaves a curse mark; what bears it can't heal for a while
+	if at == 0 then
+		sound( a )
+		anim( a.animation )
+		local dir = ( ax < x ) and -1 or 1
+		for _, e in ipairs( EntityGetInRadiusWithTag( x + dir * 25, y - 20, 35, "mortal" ) or {} ) do
+			if e ~= me and not mh2_is_mahoraga( e ) and not ( summon and mh_is_ally( e, player ) ) then
+				hurt( e, 1.2 * power, "DAMAGE_CURSE", "$damage_curse", dir * 30, -20 )
+				local c = GetGameEffectLoadTo( e, "NO_HEAL", false )
+				if c ~= nil then ComponentSetValue2( c, "frames", 480 ) end
+				local ex, ey = EntityGetTransform( e )
+				EntityLoad( "mods/mahoraga/files/entities/fx_seal.xml", ex, ey - 12 )
+			end
+		end
+	end
+	if at > 14 then finish() end
 else
 	finish()
 end
