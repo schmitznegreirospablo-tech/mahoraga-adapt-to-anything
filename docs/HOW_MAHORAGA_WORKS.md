@@ -1,6 +1,6 @@
 # How Mahoraga Works
 
-*Mahoraga: Adapt to Anything, a Noita mod. This guide matches version 2.0.0. Sections 2 to 5 describe the Classic adaptation style; section 9 describes the new Adaptive style (the default) and the summoning treasure.*
+*Mahoraga: Adapt to Anything, a Noita mod. This guide matches version 2.1.0. Sections 2 to 5 describe the Classic adaptation style; section 9 describes the Adaptive style (the default) and the summoning treasure, and section 10 what 2.1 changed in Adaptive mode.*
 
 This guide explains everything the boss can do. It covers how his adaptation works step by step and what happens inside the code. It is written for players and for anyone who wants to suggest changes, so no programming knowledge is needed. Technical notes are marked **Under the hood**, and you can skip them.
 
@@ -337,14 +337,14 @@ A white slash that cuts through the ground. It comes in his wand, and rarely app
 | Your defenses | As in Classic, each with a real answer |
 
 **How the answers work**
-- **The list:** 83 hand-written adaptations. Anything else gets an automatic answer: immunity to that kind of damage or that effect.
+- **The list:** 83 hand-written adaptations (123 since 2.1, section 10). Anything else gets an automatic answer: immunity to that kind of damage or that effect.
 - **What the answers are made of:** immunities, perks the game lets monsters have, body changes (speed, jumps, gills, weight, digging), attack changes and new attacks.
-- **No growth:** no ×1.5, so his health and damage never grow. Every adaptation still heals him fully. His answers are the danger.
+- **No growth in 2.0:** no ×1.5, so his health and damage never grew. Every adaptation heals him fully. His answers are the danger. (2.1 brings back a small ×1.1, section 10.)
 - **He copies your spells.** A spell of yours that made him adapt joins his arsenal, but he never fires it back as it came:
   - in a fan, a ring, a rain from above, or after blinking behind you;
   - up to 6 spells;
   - world-ending spells, teleports, polymorph and summons are never copied.
-- **Timing:** like Classic. He notices a harm at 0.5% of his max health of it, then waits the adapt time of its row. The Adaptation time slider still applies.
+- **Timing:** he notices a harm at 0.5% of his max health of it, then the wheel turns. In 2.0 he waited the adapt time of its row; since 2.1 it is a number of turns that heal him (section 10). The Adaptation time slider still applies.
 - **Your Adapt to Anything perk:**
   - immune at once when the timer ends, with no 50/25% steps;
   - no +50% power;
@@ -368,7 +368,86 @@ A white slash that cuts through the ground. It comes in his wand, and rarely app
 
 ---
 
-## 10. Known gaps and open questions (good topics for feedback)
+## 10. Version 2.1: the wheel turns (Adaptive mode)
+
+Everything here is Adaptive mode only. Classic is unchanged.
+
+### Adapting in turns of the wheel
+
+- **Turns:** each adaptation needs **1 to 6 turns** of the wheel. Harder things need more. The wheel turns once every **2 seconds**, and the Adaptation time slider scales that.
+- **Each turn but the last:**
+  - the wheel's sound plays;
+  - you see "Mahoraga's wheel turns (2/4): fire...";
+  - **he heals 50% of his max health**, never above the max.
+- **The last turn:** he adapts and heals fully, as before.
+- **Several at once:** each one keeps its own turns, and every turn of every one heals him.
+- **Your Adapt to Anything:** your wheel turns the same way, but your turns don't heal you.
+- **Conversion from 2.0:** the old times became turns, one every 2 s. A 5 s adaptation is now 3 turns.
+
+### Growth is back, but small
+
+Each finished adaptation gives him **×1.1 health, ×1.1 damage and ×1.1 blast radius** for all his attacks, spells he copied included. 10 adaptations make about ×2.6; 20 make about ×6.7. Your summoned Mahoraga grows the same way.
+
+### New changes to his body
+
+| Change | What it does |
+|---|---|
+| Regeneration | Heals a share of his max health every second (at most 2%/s) |
+| Thorns | Sends part of the damage he takes back to whoever caused it (at most 50%) |
+| Auras | Fire, frost, lightning or poison around him (50 px); each kind once |
+| Faster attacks | Shorter waits between attacks (never under half) |
+| More projectiles | Fans and rings gain projectiles (at most +4) |
+| Growing | He gets bigger (at most ×1.6) |
+| Trails | Leaves a material where he walks (fire, gas...) |
+| Reflection | Chance to send nearby projectiles back (at most 60%) |
+| Homing | His projectiles follow their target |
+| Wounding hits | His hits carry a status effect (wet, poison) |
+
+Your summoned Mahoraga never turns auras, thorns or wounding hits on you, and leaves no trails.
+
+### 40 new adaptations (123 in all)
+
+- **21 spells:**
+  - magic missiles, large missiles, concentrated light, thunder;
+  - flamethrower, firebombs, nukes, pipe bombs, mines;
+  - spitter bolts, buckshot, spiral shots, omega saw blades, holy lances, bouncing orbs;
+  - blood tentacles, glitter bombs, bubbles, giant black holes, fire swarms, wasps.
+- **7 status effects:** burning, inner fire, inner ice, levitation, berserk, being soaked, gas.
+- **8 materials:** freezing vapour, toxic gas, toxic ice and glass, acid glass, toxic gold, cursed green rock, healing gas.
+- **4 situations:**
+
+| Situation | When | His answer |
+|---|---|---|
+| You stay above him | More than 80 px above him for 4 s | Learns Sky Fall, jumps higher |
+| Your allies | Something other than you hurts him | Learns Spinning Cut, grows thorns |
+| You teleport | You jump more than 120 px at once, 3 times in 20 s | Learns Wheel Chain, steps through space after you |
+| You heal | Your health rises by 5% of its max, 3 times in 30 s | Learns Sealed Wound, regenerates |
+
+### 6 new attacks
+
+| Attack | Learned from | What it does |
+|---|---|---|
+| Wheel Ray | lasers, concentrated light | A beam of light from his hand sweeps 90° across where you stood |
+| Sky Fall | you staying above him | He leaps into the sky (or steps through space under a low ceiling) and crashes down on you with a blast |
+| Spinning Cut | your allies | Blades whirl around him on two rings |
+| Wheel Chain | your teleports | A hook on a golden chain flies at you and drags you to him |
+| Ice Lances | ice, iceballs | Lances of ice burst from the floor in a line toward you, freezing for a moment |
+| Sealed Wound | your healing | A close blow that leaves a curse seal: you can't heal for 8 s |
+
+### Where to change 2.1
+
+| To change... | Edit |
+|---|---|
+| Turns per adaptation | `spins` column of `sheets/adaptations_v2.json` |
+| Seconds per turn, heal per turn | `sheets/world.json`: `v2_spin_seconds`, `v2_spin_heal` |
+| Growth per adaptation | `sheets/boss.json`: `v2_hp_mult`, `v2_damage_mult`, `v2_radius_mult` |
+| Caps, aura reach, situations | `sheets/world.json`: `v2_cap_*`, `v2_aura_radius`, `v2_above_*`, `v2_teleport_*`, `v2_heal_*` |
+| The new attacks | `sheets/attacks.json` and `sheets/projectiles.json` |
+| The body changes (code) | `mod/mahoraga/files/scripts/v2/body.lua` |
+
+---
+
+## 11. Known gaps and open questions (good topics for feedback)
 
 - **Invisibility counter.** The sheet says *"He no longer needs to see you"*. In practice his own attacks always aim at your real position, so invisibility never stopped them. Adapting to it only gives the heal and ×1.5. Should it give something unique?
 - **Phase 2 resets.** Every adaptation heals him fully, so he often drops back to phase 1.

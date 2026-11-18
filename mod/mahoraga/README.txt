@@ -1,4 +1,4 @@
-Mahoraga: Adapt to Anything - a Noita mod (version 2.0.0)
+Mahoraga: Adapt to Anything - a Noita mod (version 2.1.0)
 
 Mahoraga, the Eight-Handled Wheel, is summoned from a temple arena carved into the edge wall
 at the far east of the world: cross the desert eastwards until you reach the great
@@ -83,6 +83,15 @@ per adaptation). Saves started before 2.0 stay Classic.
 Summoning treasure (both styles): the arena now holds the Treasure of the Eight-Handled Wheel on a
 pedestal. Throw it where you want to fight: Mahoraga appears where it lands, and drops his perks
 where he dies. In Escape mode the pedestal appears in the arena once the chaser is beaten.
+
+NEW IN 2.1 - Adaptive style: adapting takes 1 to 6 turns of the wheel, one every 2 seconds;
+each turn but the last heals Mahoraga 50% of his health, the last one adapts him and heals him
+fully. Every finished adaptation gives him x1.1 health, damage and blast radius. 40 new
+adaptations (123 in all) change his body: regeneration, thorns, fire/frost/lightning/poison
+auras, faster attacks, more projectiles, growing, trails, reflection, homing shots and wounding
+hits. He now also adapts to you staying above him, your allies, your teleports and your healing,
+and learns 6 new attacks: Wheel Ray, Sky Fall, Spinning Cut, Wheel Chain, Ice Lances and Sealed
+Wound.
 
 Balance (Options > Mod settings, changes apply right away, even mid-fight): sliders for the arena
 Mahoraga's health and damage, the escape chaser's health and damage (-80% to +200% each) and every
