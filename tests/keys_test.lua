@@ -28,7 +28,7 @@ key, row = mh2_resolve( { "effect:SOME_MOD_EFFECT" } )
 T.eq( key, "effect:SOME_MOD_EFFECT", "effect key" )
 T.eq( row.pieces[1].id, "immune_effect", "effect piece" )
 T.eq( row.pieces[1].arg, "SOME_MOD_EFFECT", "effect arg" )
-T.eq( row.adapt_seconds, MAHORAGA_WORLD.v2_effect_seconds, "effect time" )
+T.eq( row.spins, MAHORAGA_WORLD.v2_fallback_spins, "effect spins" )
 
 -- a damage type without a row of its own gets an immunity (fallback by type)
 MAHORAGA_V2[ "damage:drill" ] = nil

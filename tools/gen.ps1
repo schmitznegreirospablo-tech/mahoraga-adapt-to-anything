@@ -97,7 +97,7 @@ $seenKeys = @{}
 foreach ($r in $S.adaptations_v2.rows) {
   $o = "adaptations_v2/$($r.key)"
   if ($seenKeys[$r.key]) { $problems.Add("${o}: duplicate key") }; $seenKeys[$r.key] = $true
-  if (-not ($r.adapt_seconds -gt 0)) { $problems.Add("${o}: adapt_seconds must be above 0") }
+  if (-not ($r.spins -is [int] -or $r.spins -is [long]) -or $r.spins -lt 1 -or $r.spins -gt 6) { $problems.Add("${o}: spins must be a whole number from 1 to 6") }
   if ($r.key -match '^damage:projectile:(.+)$') { CheckFile $o $Matches[1] }
   elseif ($r.key -match '^damage:material:[a-z0-9_]+$') { }
   elseif ($r.key -match '^damage:(.+)$') { if ($adaptTypes -notcontains $Matches[1]) { $problems.Add("${o}: '$($Matches[1])' is not an adaptation type") } }
@@ -161,7 +161,7 @@ Write-Out (Join-Path $gen 'world_data.lua') ($hdr + ($wl -join "`n"))
 function LuaPieces($s) { '{ ' + ((@(ParsePieces $s) | ForEach-Object { "{ id = $(LuaVal $_.id), arg = $(LuaVal $_.arg) }" }) -join ', ') + ' }' }
 $v2 = @('MAHORAGA_V2 = {')
 foreach ($r in $S.adaptations_v2.rows) {
-  $v2 += "  [$(LuaVal $r.key)] = { name = $(LuaVal $r.name), message = $(LuaVal $r.message), pieces = $(LuaPieces $r.pieces), player_pieces = $(LuaPieces $r.player_pieces), adapt_seconds = $(LuaVal $r.adapt_seconds) },"
+  $v2 += "  [$(LuaVal $r.key)] = { name = $(LuaVal $r.name), message = $(LuaVal $r.message), pieces = $(LuaPieces $r.pieces), player_pieces = $(LuaPieces $r.player_pieces), spins = $(LuaVal $r.spins) },"
 }
 $v2 += '}'
 $v2 += 'MAHORAGA_V2_PIECE_IDS = { ' + (($pieceIds | ForEach-Object { LuaVal $_ }) -join ', ') + ' }'

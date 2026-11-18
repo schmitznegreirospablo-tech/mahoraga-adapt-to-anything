@@ -220,11 +220,25 @@
                      "detail":  "adaptive mode: frames after an attack starts to see whether a protected target lost health"
                  },
                  {
-                     "id":  "v2_effect_seconds",
+                     "id":  "v2_fallback_spins",
                      "kind":  "number",
                      "target":  "v2",
-                     "value":  4,
-                     "detail":  "adaptive mode: adapt time for a status effect without its own row"
+                     "value":  2,
+                     "detail":  "adaptive mode: turns of the wheel for an adaptation without its own row (automatic answer)"
+                 },
+                 {
+                     "id":  "v2_spin_seconds",
+                     "kind":  "number",
+                     "target":  "v2",
+                     "value":  2,
+                     "detail":  "adaptive mode: seconds between turns of the wheel (times the adaptation time slider)"
+                 },
+                 {
+                     "id":  "v2_spin_heal",
+                     "kind":  "number",
+                     "target":  "v2",
+                     "value":  0.5,
+                     "detail":  "adaptive mode: share of his max HP Mahoraga heals at each turn of the wheel before the last (the last heals fully)"
                  },
                  {
                      "id":  "v2_copy_max",
