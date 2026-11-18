@@ -45,8 +45,8 @@
                  {
                      "key":  "damage:ice",
                      "name":  "ice",
-                     "message":  "Frost cracks off Mahoraga\u0027s skin: cold no longer slows or hurts him.",
-                     "pieces":  "immune:ice;immune_effect:FROZEN",
+                     "message":  "Frost cracks off Mahoraga\u0027s skin: cold no longer slows or hurts him, and lances of ice now rise at his call.",
+                     "pieces":  "immune:ice;immune_effect:FROZEN;attack:ice_lances",
                      "player_pieces":  "immune:ice;immune_effect:FROZEN",
                      "spins":  3
                  },
@@ -389,8 +389,8 @@
                  {
                      "key":  "damage:projectile:data/entities/projectiles/deck/iceball.xml",
                      "name":  "your iceballs",
-                     "message":  "Ice can\u0027t hold Mahoraga, and his legs grow springier.",
-                     "pieces":  "immune:ice;immune_effect:FROZEN;jump:1.2",
+                     "message":  "Ice can\u0027t hold Mahoraga, his legs grow springier, and lances of ice now rise at his call.",
+                     "pieces":  "immune:ice;immune_effect:FROZEN;jump:1.2;attack:ice_lances",
                      "player_pieces":  "immune:ice;immune_effect:FROZEN",
                      "spins":  3
                  },
@@ -413,8 +413,8 @@
                  {
                      "key":  "damage:projectile:data/entities/projectiles/deck/laser.xml",
                      "name":  "your luminous drill",
-                     "message":  "A shield of light rises around Mahoraga.",
-                     "pieces":  "immune:drill;enemy_perk:SHIELD",
+                     "message":  "A shield of light rises around Mahoraga, and he learns to sweep the world with a beam of his own.",
+                     "pieces":  "immune:drill;enemy_perk:SHIELD;attack:wheel_ray",
                      "player_pieces":  "immune:drill",
                      "spins":  2
                  },
@@ -673,6 +673,326 @@
                      "pieces":  "immune_effect:POISON;immune:poison",
                      "player_pieces":  "immune_effect:POISON",
                      "spins":  3
+                 },
+                 {
+                     "key":  "situation:above",
+                     "name":  "you staying above him",
+                     "message":  "Mahoraga looks up, gathers himself, and learns to fall from the sky onto whoever hides above him.",
+                     "pieces":  "attack:sky_fall;jump:1.3",
+                     "player_pieces":  "",
+                     "spins":  3
+                 },
+                 {
+                     "key":  "situation:allies",
+                     "name":  "your allies",
+                     "message":  "The wheel turns against the crowd: blades now whirl all around Mahoraga, and every blow he takes cuts back.",
+                     "pieces":  "attack:spinning_cut;thorns:0.15",
+                     "player_pieces":  "",
+                     "spins":  3
+                 },
+                 {
+                     "key":  "situation:teleport",
+                     "name":  "your teleports",
+                     "message":  "Mahoraga stops chasing your shadow: a golden chain now drags you back to him, and he steps through space after you.",
+                     "pieces":  "attack:wheel_chain;blink_chase:40",
+                     "player_pieces":  "",
+                     "spins":  3
+                 },
+                 {
+                     "key":  "situation:healing",
+                     "name":  "your healing",
+                     "message":  "Your wounds close, so his do too, and his blows now leave a seal no healing can pass.",
+                     "pieces":  "attack:sealed_wound;regen:0.005",
+                     "player_pieces":  "",
+                     "spins":  3
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/rocket.xml",
+                     "name":  "your magic missiles",
+                     "message":  "Missiles burst harmlessly on Mahoraga, and his own shots learn to seek you out.",
+                     "pieces":  "immune:explosion;homing",
+                     "player_pieces":  "immune:explosion",
+                     "spins":  2
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/rocket_tier_2.xml",
+                     "name":  "your large missiles",
+                     "message":  "Bigger missiles only teach him to answer with more: his volleys grow wider.",
+                     "pieces":  "immune:explosion;extra_shots:1",
+                     "player_pieces":  "immune:explosion",
+                     "spins":  3
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/megalaser_beam.xml",
+                     "name":  "your concentrated light",
+                     "message":  "Mahoraga drinks in the great beam, turns light aside, and learns to sweep the world with his own.",
+                     "pieces":  "immune:projectile;reflect:0.25;attack:wheel_ray",
+                     "player_pieces":  "immune:projectile",
+                     "spins":  4
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/thunder_blast.xml",
+                     "name":  "your thunder",
+                     "message":  "The thunder stays with him: lightning crackles around Mahoraga and strikes whoever comes close.",
+                     "pieces":  "immune:electricity;aura:electric",
+                     "player_pieces":  "immune:electricity",
+                     "spins":  3
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/flamethrower.xml",
+                     "name":  "your flames",
+                     "message":  "Flames no longer burn Mahoraga; they live around him now and scorch whoever stands near.",
+                     "pieces":  "immune:fire;aura:fire",
+                     "player_pieces":  "immune:fire",
+                     "spins":  3
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/firebomb.xml",
+                     "name":  "your firebombs",
+                     "message":  "Firebombs splash off Mahoraga, and his every step now leaves fire behind.",
+                     "pieces":  "immune:fire;trail:fire",
+                     "player_pieces":  "immune:fire",
+                     "spins":  2
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/nuke.xml",
+                     "name":  "your nukes",
+                     "message":  "Mahoraga walks out of the blast bigger than he went in.",
+                     "pieces":  "immune:explosion;grow:1.2",
+                     "player_pieces":  "immune:explosion",
+                     "spins":  5
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/pipe_bomb.xml",
+                     "name":  "your pipe bombs",
+                     "message":  "Hidden bombs can\u0027t surprise him anymore, and whatever wounds him is wounded back.",
+                     "pieces":  "immune:explosion;thorns:0.2",
+                     "player_pieces":  "immune:explosion",
+                     "spins":  2
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/mine.xml",
+                     "name":  "your mines",
+                     "message":  "Mines go off under Mahoraga and his body simply knits itself back together.",
+                     "pieces":  "immune:explosion;regen:0.005",
+                     "player_pieces":  "immune:explosion",
+                     "spins":  2
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/spitter.xml",
+                     "name":  "your spitter bolts",
+                     "message":  "Answering a storm of bolts, Mahoraga\u0027s own volleys grow thicker.",
+                     "pieces":  "immune:projectile;extra_shots:1",
+                     "player_pieces":  "immune:projectile",
+                     "spins":  2
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/buckshot_player.xml",
+                     "name":  "your buckshot",
+                     "message":  "Scattered shot glances off him, and he learns to scatter his own even wider.",
+                     "pieces":  "immune:projectile;extra_shots:2",
+                     "player_pieces":  "immune:projectile",
+                     "spins":  3
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/spiral_shot.xml",
+                     "name":  "your spiral shots",
+                     "message":  "Curving shots taught him two things: shots that follow, and feet that are quicker.",
+                     "pieces":  "immune:projectile;homing;speed:1.1",
+                     "player_pieces":  "immune:projectile",
+                     "spins":  2
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/disc_bullet_bigger.xml",
+                     "name":  "your omega saw blades",
+                     "message":  "The giant blades can\u0027t cut him, and Mahoraga grows to tower over them.",
+                     "pieces":  "immune:slice;grow:1.15",
+                     "player_pieces":  "immune:slice",
+                     "spins":  4
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/lance_holy.xml",
+                     "name":  "your holy lances",
+                     "message":  "Holy light strikes Mahoraga and is turned back at you.",
+                     "pieces":  "immune:holy;reflect:0.2",
+                     "player_pieces":  "immune:holy",
+                     "spins":  3
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/bouncy_orb.xml",
+                     "name":  "your bouncing orbs",
+                     "message":  "Orbs bounce off Mahoraga, and now he bounces your shots back too.",
+                     "pieces":  "immune:slice;reflect:0.2",
+                     "player_pieces":  "immune:slice",
+                     "spins":  2
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/bloodtentacle.xml",
+                     "name":  "your blood tentacles",
+                     "message":  "Blood calls to blood: his wounds close by themselves, and those who strike him bleed.",
+                     "pieces":  "immune:melee;regen:0.005;thorns:0.1",
+                     "player_pieces":  "immune:melee",
+                     "spins":  3
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/glitter_bomb.xml",
+                     "name":  "your glitter bombs",
+                     "message":  "Distractions don\u0027t work on Mahoraga anymore; he only attacks faster.",
+                     "pieces":  "immune:explosion;cooldown:0.9",
+                     "player_pieces":  "immune:explosion",
+                     "spins":  2
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/bubbleshot.xml",
+                     "name":  "your bubbles",
+                     "message":  "Bubbles burst on gills Mahoraga didn\u0027t have before, and his rhythm quickens.",
+                     "pieces":  "immune:projectile;gills;cooldown:0.9",
+                     "player_pieces":  "immune:projectile",
+                     "spins":  2
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/black_hole_big.xml",
+                     "name":  "your giant black holes",
+                     "message":  "Crushing gravity only made Mahoraga heavier and larger.",
+                     "pieces":  "immune:curse;heavy;grow:1.1",
+                     "player_pieces":  "immune:curse",
+                     "spins":  4
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/swarm_firebug.xml",
+                     "name":  "your fire swarms",
+                     "message":  "The swarm\u0027s fire stays with him, burning around Mahoraga.",
+                     "pieces":  "immune:fire;aura:fire",
+                     "player_pieces":  "immune:fire",
+                     "spins":  2
+                 },
+                 {
+                     "key":  "damage:projectile:data/entities/projectiles/deck/swarm_wasp.xml",
+                     "name":  "your wasps",
+                     "message":  "Stings grow spines: whatever hurts Mahoraga now gets hurt back.",
+                     "pieces":  "immune:melee;thorns:0.15",
+                     "player_pieces":  "immune:melee",
+                     "spins":  2
+                 },
+                 {
+                     "key":  "effect:ON_FIRE",
+                     "name":  "burning",
+                     "message":  "Mahoraga burns no more, and leaves a trail of fire where he walks.",
+                     "pieces":  "immune_effect:ON_FIRE;trail:fire",
+                     "player_pieces":  "immune_effect:ON_FIRE",
+                     "spins":  2
+                 },
+                 {
+                     "key":  "effect:INTERNAL_FIRE",
+                     "name":  "inner fire",
+                     "message":  "The fire inside him has nowhere to go but out: flames ring Mahoraga.",
+                     "pieces":  "immune_effect:INTERNAL_FIRE;aura:fire",
+                     "player_pieces":  "immune_effect:INTERNAL_FIRE",
+                     "spins":  3
+                 },
+                 {
+                     "key":  "effect:INTERNAL_ICE",
+                     "name":  "inner ice",
+                     "message":  "The cold inside him spills out: frost gathers around Mahoraga and slows whoever comes close.",
+                     "pieces":  "immune_effect:INTERNAL_ICE;aura:freeze",
+                     "player_pieces":  "immune_effect:INTERNAL_ICE",
+                     "spins":  3
+                 },
+                 {
+                     "key":  "effect:LEVITATION",
+                     "name":  "levitation",
+                     "message":  "Lifted off his feet once, Mahoraga learns to leap higher than ever.",
+                     "pieces":  "immune_effect:LEVITATION;jump:1.2",
+                     "player_pieces":  "immune_effect:LEVITATION",
+                     "spins":  2
+                 },
+                 {
+                     "key":  "effect:BERSERK",
+                     "name":  "berserk rage",
+                     "message":  "Mahoraga masters the rage and keeps only its speed: his attacks come faster.",
+                     "pieces":  "immune_effect:BERSERK;cooldown:0.85",
+                     "player_pieces":  "immune_effect:BERSERK",
+                     "spins":  3
+                 },
+                 {
+                     "key":  "effect:WET",
+                     "name":  "being soaked",
+                     "message":  "Soaked through, Mahoraga learns what water does: his blows now drench you, ready for lightning.",
+                     "pieces":  "immune_effect:WET;hit_effect:WET",
+                     "player_pieces":  "immune_effect:WET",
+                     "spins":  1
+                 },
+                 {
+                     "key":  "effect:FARTS",
+                     "name":  "gas",
+                     "message":  "Mahoraga has adapted to the gas... and now leaves it wherever he goes.",
+                     "pieces":  "immune_effect:FARTS;trail:poo_gas",
+                     "player_pieces":  "immune_effect:FARTS",
+                     "spins":  1
+                 },
+                 {
+                     "key":  "damage:material:blood_cold_vapour",
+                     "name":  "freezing vapour",
+                     "message":  "Freezing vapour can\u0027t touch Mahoraga, and its cold now clings around him.",
+                     "pieces":  "immune_material:blood_cold_vapour;aura:freeze",
+                     "player_pieces":  "immune_material:blood_cold_vapour",
+                     "spins":  3
+                 },
+                 {
+                     "key":  "damage:material:radioactive_gas_static",
+                     "name":  "toxic gas",
+                     "message":  "Toxic gas can\u0027t harm Mahoraga anymore; it seeps out of him instead.",
+                     "pieces":  "immune_material:radioactive_gas_static;aura:poison",
+                     "player_pieces":  "immune_material:radioactive_gas_static",
+                     "spins":  3
+                 },
+                 {
+                     "key":  "damage:material:ice_radioactive_static",
+                     "name":  "toxic ice",
+                     "message":  "Toxic ice can\u0027t hurt him, and his body learns to mend itself.",
+                     "pieces":  "immune_material:ice_radioactive_static;regen:0.003",
+                     "player_pieces":  "immune_material:ice_radioactive_static",
+                     "spins":  3
+                 },
+                 {
+                     "key":  "damage:material:ice_radioactive_glass",
+                     "name":  "toxic glass",
+                     "message":  "Toxic glass can\u0027t cut him, and his body learns to mend itself.",
+                     "pieces":  "immune_material:ice_radioactive_glass;regen:0.003",
+                     "player_pieces":  "immune_material:ice_radioactive_glass",
+                     "spins":  3
+                 },
+                 {
+                     "key":  "damage:material:ice_acid_glass",
+                     "name":  "acid glass",
+                     "message":  "Acid glass can\u0027t harm him, and now his blows carry poison.",
+                     "pieces":  "immune_material:ice_acid_glass;hit_effect:POISON",
+                     "player_pieces":  "immune_material:ice_acid_glass",
+                     "spins":  2
+                 },
+                 {
+                     "key":  "damage:material:gold_radioactive",
+                     "name":  "toxic gold",
+                     "message":  "Toxic gold can\u0027t hurt Mahoraga, and its weight only makes him grow.",
+                     "pieces":  "immune_material:gold_radioactive;grow:1.1",
+                     "player_pieces":  "immune_material:gold_radioactive",
+                     "spins":  3
+                 },
+                 {
+                     "key":  "damage:material:rock_static_cursed_green",
+                     "name":  "cursed green rock",
+                     "message":  "The cursed rock\u0027s touch turns back on whoever wields it.",
+                     "pieces":  "immune_material:rock_static_cursed_green;reflect:0.15",
+                     "player_pieces":  "immune_material:rock_static_cursed_green",
+                     "spins":  4
+                 },
+                 {
+                     "key":  "damage:material:magic_gas_hp_regeneration",
+                     "name":  "healing gas",
+                     "message":  "The gas that hurt him now heals him: Mahoraga regenerates.",
+                     "pieces":  "immune_material:magic_gas_hp_regeneration;regen:0.005",
+                     "player_pieces":  "immune_material:magic_gas_hp_regeneration",
+                     "spins":  2
                  }
              ]
 }
