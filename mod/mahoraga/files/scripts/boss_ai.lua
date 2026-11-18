@@ -138,11 +138,17 @@ local beat_fields = mh_get( me, "defense_fields", 0 ) == 1        -- untag
 local beat_protections = mh_get( me, "defense_protections", 0 ) == 1   -- pierce
 local beat_evasion = mh_get( me, "defense_evasion", 0 ) == 1      -- haste
 local attack_mult = 1   -- the running attack's damage_mult (set once the attack is known, below)
+local radius_mult = mh_radius_mult( me )
 -- any projectile file: his own (shoot) or a spell he copied from the player (adaptive mode)
 local function shoot_file( file, sx, sy, vx, vy )
 	if beat_evasion then vx, vy = vx * W.haste_speed_mult, vy * W.haste_speed_mult end
 	local e = shoot_projectile( me, file, sx, sy, vx, vy )
 	mh_scale_projectile( e, power * attack_mult )
+	if e ~= nil and radius_mult ~= 1 then   -- adaptive mode: his blasts grow with each adaptation
+		local pc = EntityGetFirstComponentIncludingDisabled( e, "ProjectileComponent" )
+		local r = pc ~= nil and ComponentObjectGetValue2( pc, "config_explosion", "explosion_radius" ) or 0
+		if r > 0 then ComponentObjectSetValue2( pc, "config_explosion", "explosion_radius", r * radius_mult ) end
+	end
 	if e ~= nil and beat_fields then EntityRemoveTag( e, "projectile" ) end   -- repulsion and slowing fields look for this tag
 	if e ~= nil and beat_protections then
 		-- part of the hit also lands as curse damage, which no protection perk covers
@@ -398,7 +404,7 @@ elseif a.behavior == "blast_at_self" then
 		local p = MAHORAGA_PROJECTILES[ a.projectile ]
 		if p.damage_type ~= "explosion" and p.damage > 0 then
 			local dtype = "DAMAGE_" .. string.upper( p.damage_type )
-			for _, e in ipairs( EntityGetInRadiusWithTag( bx, by, p.explosion_radius, "mortal" ) or {} ) do
+			for _, e in ipairs( EntityGetInRadiusWithTag( bx, by, p.explosion_radius * radius_mult, "mortal" ) or {} ) do
 				if e ~= me and not ( summon and mh_is_ally( e, player ) ) then
 					hurt( e, p.damage * power, dtype, MAHORAGA_ADAPT[ p.damage_type ].message_key, dir * 40, -30 )
 					if p.damage_type == "electricity" then LoadGameEffectEntityTo( e, "data/entities/misc/effect_electricity.xml" ) end

@@ -71,9 +71,10 @@ function mh2_apply( e, key, who )
 		return
 	end
 	MH2_PIECES.copy( e, "", who, key )   -- harm that came from a player's spell: he also learns the spell (v2/pieces.lua)
-	mh_wheel_turn( e )
+	local count = mh_wheel_turn( e )
 	local who_name = ( who == "summon" ) and "Your Mahoraga" or "Mahoraga"
-	GamePrint( row.message .. ( who == "summon" and " (your Mahoraga)" or "" ) )
+	local grown = string.format( " Health, damage and blasts up (x%.1f).", MAHORAGA_BOSS.mahoraga.v2_hp_mult ^ count )
+	GamePrint( row.message .. grown .. ( who == "summon" and " (your Mahoraga)" or "" ) )
 	for _, p in ipairs( pieces ) do
 		local a = p.id == "attack" and MAHORAGA_ATTACKS[ p.arg ]
 		if a then GamePrintImportant( who_name .. " learns " .. a.name, "Adapted to " .. row.name .. ", the wheel grants a new technique." ) end
