@@ -686,8 +686,9 @@ ADAPTING IN TURNS OF THE WHEEL
   but the last       (2/4): fire...") and he HEALS 50% OF HIS MAX HEALTH,
                      never above the max.
   The last turn .... he adapts and heals fully, as before.
-  Several at once .. each keeps its own turns; every turn of every one
-                     heals him.
+  One at a time .... while the wheel turns for one problem he ignores
+                     new ones; a problem that keeps happening is noticed
+                     again once the wheel is free.
   Your perk ........ your wheel turns the same way, but your turns don't
                      heal you.
   From 2.0 ......... the old times became turns, one every 2 s (a 5 s

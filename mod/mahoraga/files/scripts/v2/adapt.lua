@@ -41,7 +41,8 @@ function mh2_notice( e, keys, who )
 	if key == nil or mh2_has( e, key ) then return false end
 	if who == "player" and #row.player_pieces == 0 then return false end
 	local pending = mh2_pending_decode( mh_get_str( e, "v2_pending", "" ) )
-	if pending[ key ] ~= nil then return false end
+	-- one wheel: while it turns for one problem, others are ignored (a problem that keeps happening is noticed again)
+	if next( pending ) ~= nil then return false end
 	local now = GameGetFrameNum()
 	pending[ key ] = { at = now + mh2_spin_frames( e ), left = row.spins }
 	mh_set_str( e, "v2_pending", mh2_pending_encode( pending ) )

@@ -78,7 +78,7 @@ hp[ PLAYER ] = { hp = 1, max_hp = 4 }
 mh2_spin( PLAYER, "damage:fire", "player", 1, 3 )
 T.eq( hp[ PLAYER ].hp, 1, "the player's spins don't heal" )
 
--- test_two_pending_keep_own_spins: two adaptations noticed together each finish on their own last spin
+-- test_one_wheel_at_a_time: while one adaptation turns, new problems are ignored; once done, the next can start
 local B2 = 7
 hp[ B2 ] = { hp = 100, max_hp = 100 }
 seen, turns, spins = {}, 0, 0
@@ -88,14 +88,13 @@ for key, r in pairs( MAHORAGA_V2 ) do
 	if r.spins == 2 and short == nil then short = key end
 	if r.spins >= 4 and long == nil then long = key end
 end
-mh2_notice( B2, { short }, "boss" )
-mh2_notice( B2, { long }, "boss" )
+T.eq( mh2_notice( B2, { short }, "boss" ), true, "the first problem starts the wheel" )
+T.eq( mh2_notice( B2, { long }, "boss" ), false, "a second problem waits while the wheel turns" )
+T.eq( mh2_pending_count( B2 ), 1, "only one adaptation turning" )
 for i = 1, 2 do T.frame = 1000 + i * 120; mh2_tick( B2, "boss" ) end
-T.eq( mh2_has( B2, short ), true, "the short one is done on its 2nd turn" )
-T.eq( mh2_has( B2, long ), false, "the long one is still turning" )
-for i = 3, MAHORAGA_V2[ long ].spins do T.frame = 1000 + i * 120; mh2_tick( B2, "boss" ) end
-T.eq( mh2_has( B2, long ), true, "the long one is done on its own last turn" )
-T.eq( turns, 2, "one full heal each" )
+T.eq( mh2_has( B2, short ), true, "the first is done on its 2nd turn" )
+T.eq( turns, 1, "one full heal" )
+T.eq( mh2_notice( B2, { long }, "boss" ), true, "the wheel is free again" )
 
 -- test_player_skips_rows_without_player_pieces
 T.eq( mh2_notice( PLAYER, { "situation:flee" }, "player" ), false, "flee is not for the player" )

@@ -380,7 +380,7 @@ Everything here is Adaptive mode only. Classic is unchanged.
   - you see "Mahoraga's wheel turns (2/4): fire...";
   - **he heals 50% of his max health**, never above the max.
 - **The last turn:** he adapts and heals fully, as before.
-- **Several at once:** each one keeps its own turns, and every turn of every one heals him.
+- **One at a time:** while the wheel turns for one problem, he ignores new ones. A problem that keeps happening is noticed again once the wheel is free.
 - **Your Adapt to Anything:** your wheel turns the same way, but your turns don't heal you.
 - **Conversion from 2.0:** the old times became turns, one every 2 s. A 5 s adaptation is now 3 turns.
 
