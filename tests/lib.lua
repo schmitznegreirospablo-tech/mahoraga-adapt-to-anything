@@ -31,6 +31,7 @@ function EntityHasTag() return false end
 function EntityGetFirstComponent() return nil end
 function EntityGetFirstComponentIncludingDisabled() return nil end
 function EntityGetComponent() return nil end
+function EntityGetComponentIncludingDisabled() return nil end
 function EntityGetAllChildren() return nil end
 
 -- Entity variables in a plain table instead of VariableStorageComponents (call after loading common.lua).

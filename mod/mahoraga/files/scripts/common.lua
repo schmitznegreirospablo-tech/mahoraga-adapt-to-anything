@@ -100,10 +100,17 @@ function mh_damage_type( message, projectile_id, victim )
 end
 -- How hard Mahoraga hits: every damage value in the sheets x damage_scale, doubled (adapt_damage_mult) per adaptation,
 -- x his own power_mult (escape mode's chaser: world.escape_power_mult) x the damage balance slider (Mod settings).
+-- Adaptive mode grows far less per adaptation (v2_damage_mult, 2.1).
 function mh_power( boss )
 	local B = MAHORAGA_BOSS.mahoraga
-	local growth = mh_v2() and 1 or B.adapt_damage_mult ^ mh_get( boss, "adapt_count", 0 )   -- adaptive mode: no growth
+	local growth = ( mh_v2() and B.v2_damage_mult or B.adapt_damage_mult ) ^ mh_get( boss, "adapt_count", 0 )
 	return B.damage_scale * growth * mh_get( boss, "power_mult", 1 ) * mh_balance( boss, "damage" )
+end
+
+-- Adaptive mode: his blasts grow by v2_radius_mult per adaptation (boss_ai.lua shoot_file); classic: unchanged.
+function mh_radius_mult( boss )
+	if not mh_v2() then return 1 end
+	return MAHORAGA_BOSS.mahoraga.v2_radius_mult ^ mh_get( boss, "adapt_count", 0 )
 end
 
 -- Adaptation style (Mod settings, new games). Saves from before 2.0 have no value and stay classic.
@@ -124,7 +131,7 @@ end
 
 function mh_is_summon( e ) return mh_get( e, "summon", 0 ) == 1 end
 
--- The wheel turns (any adaptation): fully healed, max HP and all damage doubled. Returns the new adaptation count.
+-- The wheel turns (any adaptation): fully healed, max HP and all damage up (x1.5 classic, x1.1 adaptive). Returns the new adaptation count.
 function mh_wheel_turn( me )
 	local B = MAHORAGA_BOSS.mahoraga
 	local dmc = EntityGetFirstComponent( me, "DamageModelComponent" )
@@ -133,7 +140,7 @@ function mh_wheel_turn( me )
 	mh_set( me, "wheel_spin", GameGetFrameNum() )
 	GamePlayAnimation( me, "adapt", 20, "stand", 0 )   -- glows for as long as the wheel turns (~36 frames)
 	if dmc ~= nil then
-		local new_max = ComponentGetValue2( dmc, "max_hp" ) * ( mh_v2() and 1 or B.adapt_hp_mult )
+		local new_max = ComponentGetValue2( dmc, "max_hp" ) * ( mh_v2() and B.v2_hp_mult or B.adapt_hp_mult )
 		ComponentSetValue2( dmc, "max_hp", new_max )
 		ComponentSetValue2( dmc, "hp", new_max )
 	end
@@ -542,3 +549,4 @@ end
 -- Adaptive mode (2.0): timers and pieces (v2/adapt.lua), situations and status effects (v2/perceive.lua).
 dofile_once("mods/mahoraga/files/scripts/v2/adapt.lua")
 dofile_once("mods/mahoraga/files/scripts/v2/perceive.lua")
+dofile_once("mods/mahoraga/files/scripts/v2/body.lua")   -- 2.1: regen, aura, trail, reflect

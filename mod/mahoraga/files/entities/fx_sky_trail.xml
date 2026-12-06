@@ -1,0 +1,5 @@
+<!-- Sky Fall: a streak of light left behind as he falls (2.1) -->
+<Entity name="mahoraga_sky_trail" tags="mahoraga_effect">
+	<SpriteComponent image_file="mods/mahoraga/files/gfx/sky_trail.png" offset_x="4" offset_y="24" additive="1" emissive="1" z_index="-40" alpha="1" />
+	<LifetimeComponent lifetime="14" fade_sprites="1" />
+</Entity>

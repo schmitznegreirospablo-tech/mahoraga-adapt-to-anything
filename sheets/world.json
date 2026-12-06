@@ -220,11 +220,25 @@
                      "detail":  "adaptive mode: frames after an attack starts to see whether a protected target lost health"
                  },
                  {
-                     "id":  "v2_effect_seconds",
+                     "id":  "v2_fallback_spins",
                      "kind":  "number",
                      "target":  "v2",
-                     "value":  4,
-                     "detail":  "adaptive mode: adapt time for a status effect without its own row"
+                     "value":  2,
+                     "detail":  "adaptive mode: turns of the wheel for an adaptation without its own row (automatic answer)"
+                 },
+                 {
+                     "id":  "v2_spin_seconds",
+                     "kind":  "number",
+                     "target":  "v2",
+                     "value":  2,
+                     "detail":  "adaptive mode: seconds between turns of the wheel (times the adaptation time slider)"
+                 },
+                 {
+                     "id":  "v2_spin_heal",
+                     "kind":  "number",
+                     "target":  "v2",
+                     "value":  0.5,
+                     "detail":  "adaptive mode: share of his max HP Mahoraga heals at each turn of the wheel before the last (the last heals fully)"
                  },
                  {
                      "id":  "v2_copy_max",
@@ -244,8 +258,120 @@
                      "id":  "v2_ignore_effects",
                      "kind":  "list",
                      "target":  "v2",
-                     "value":  "ABILITY_ACTIONS_MATERIALIZED,BERSERK,BLOODY,BREATH_UNDERWATER,CRITICAL_HIT_BOOST,CUSTOM,CUSTOM_RAGDOLL_ENTITY,DAMAGE_MULTIPLIER,DISINTEGRATED,EDIT_WANDS_EVERYWHERE,EXPLODING_CORPSE,EXPLODING_CORPSE_SHOTS,EXTRA_MONEY,EXTRA_MONEY_TRICK_KILL,FARTS,FASTER_LEVITATION,FROZEN_SPEED_UP,GLOBAL_GORE,HEALING_BLOOD,HOVER_BOOST,INTERNAL_FIRE,INTERNAL_ICE,INVISIBILITY,IRON_STOMACH,KNOCKBACK_IMMUNITY,LEVITATION,LOW_HP_DAMAGE_BOOST,MANA_REGENERATION,MELEE_COUNTER,MOVEMENT_FASTER,NONE,NO_DAMAGE_FLASH,NO_SLIME_SLOWDOWN,NO_WAND_EDITING,ON_FIRE,POLYMORPH_CESSATION,PROJECTILE_HOMING,PROTECTION_ALL,PROTECTION_DURING_TELEPORT,PROTECTION_ELECTRICITY,PROTECTION_EXPLOSION,PROTECTION_FIRE,PROTECTION_FOOD_POISONING,PROTECTION_FREEZE,PROTECTION_MELEE,PROTECTION_POLYMORPH,PROTECTION_RADIOACTIVITY,RAINBOW_FARTS,REGENERATION,REMOVE_FOG_OF_WAR,RESPAWN,SAVING_GRACE,STAINLESS_ARMOUR,STAINS_DROP_FASTER,STUN_PROTECTION_ELECTRICITY,STUN_PROTECTION_FREEZE,TELEPATHY,WET,WORM_DETRACTOR",
+                     "value":  "ABILITY_ACTIONS_MATERIALIZED,BLOODY,BREATH_UNDERWATER,CRITICAL_HIT_BOOST,CUSTOM,CUSTOM_RAGDOLL_ENTITY,DAMAGE_MULTIPLIER,DISINTEGRATED,EDIT_WANDS_EVERYWHERE,EXPLODING_CORPSE,EXPLODING_CORPSE_SHOTS,EXTRA_MONEY,EXTRA_MONEY_TRICK_KILL,FASTER_LEVITATION,FROZEN_SPEED_UP,GLOBAL_GORE,HEALING_BLOOD,HOVER_BOOST,INVISIBILITY,IRON_STOMACH,KNOCKBACK_IMMUNITY,LOW_HP_DAMAGE_BOOST,MANA_REGENERATION,MELEE_COUNTER,MOVEMENT_FASTER,NONE,NO_DAMAGE_FLASH,NO_SLIME_SLOWDOWN,NO_WAND_EDITING,POLYMORPH_CESSATION,PROJECTILE_HOMING,PROTECTION_ALL,PROTECTION_DURING_TELEPORT,PROTECTION_ELECTRICITY,PROTECTION_EXPLOSION,PROTECTION_FIRE,PROTECTION_FOOD_POISONING,PROTECTION_FREEZE,PROTECTION_MELEE,PROTECTION_POLYMORPH,PROTECTION_RADIOACTIVITY,RAINBOW_FARTS,REGENERATION,REMOVE_FOG_OF_WAR,RESPAWN,SAVING_GRACE,STAINLESS_ARMOUR,STAINS_DROP_FASTER,STUN_PROTECTION_ELECTRICITY,STUN_PROTECTION_FREEZE,TELEPATHY,WORM_DETRACTOR",
                      "detail":  "adaptive mode: harmless or helpful status effects that are not a problem to adapt to"
+                 },
+                 {
+                     "id":  "v2_cap_regen",
+                     "kind":  "number",
+                     "target":  "v2",
+                     "value":  0.02,
+                     "detail":  "adaptive mode (2.1): most of his max HP he can regenerate per second, all regen pieces together"
+                 },
+                 {
+                     "id":  "v2_cap_thorns",
+                     "kind":  "number",
+                     "target":  "v2",
+                     "value":  0.5,
+                     "detail":  "adaptive mode (2.1): most of the damage he takes that thorns pieces can send back"
+                 },
+                 {
+                     "id":  "v2_cap_cooldown",
+                     "kind":  "number",
+                     "target":  "v2",
+                     "value":  0.5,
+                     "detail":  "adaptive mode (2.1): cooldown pieces can\u0027t make his attacks wait less than this share of their cooldown"
+                 },
+                 {
+                     "id":  "v2_cap_extra_shots",
+                     "kind":  "number",
+                     "target":  "v2",
+                     "value":  4,
+                     "detail":  "adaptive mode (2.1): most extra projectiles his fans and rings can gain"
+                 },
+                 {
+                     "id":  "v2_cap_grow",
+                     "kind":  "number",
+                     "target":  "v2",
+                     "value":  1.6,
+                     "detail":  "adaptive mode (2.1): largest size grow pieces can give him"
+                 },
+                 {
+                     "id":  "v2_cap_reflect",
+                     "kind":  "number",
+                     "target":  "v2",
+                     "value":  0.6,
+                     "detail":  "adaptive mode (2.1): highest chance reflect pieces can give him to send a projectile back"
+                 },
+                 {
+                     "id":  "v2_aura_radius",
+                     "kind":  "number",
+                     "target":  "v2",
+                     "value":  50,
+                     "detail":  "adaptive mode (2.1): reach of his auras (px)"
+                 },
+                 {
+                     "id":  "v2_reflect_radius",
+                     "kind":  "number",
+                     "target":  "v2",
+                     "value":  40,
+                     "detail":  "adaptive mode (2.1): projectiles closer than this (px) can be sent back by reflect"
+                 },
+                 {
+                     "id":  "v2_above_px",
+                     "kind":  "number",
+                     "target":  "v2",
+                     "value":  80,
+                     "detail":  "adaptive mode (2.1): the target counts as above him when higher than this (px) ..."
+                 },
+                 {
+                     "id":  "v2_above_seconds",
+                     "kind":  "number",
+                     "target":  "v2",
+                     "value":  4,
+                     "detail":  "... for this many seconds in a row"
+                 },
+                 {
+                     "id":  "v2_teleport_px",
+                     "kind":  "number",
+                     "target":  "v2",
+                     "value":  120,
+                     "detail":  "adaptive mode (2.1): the target moving more than this (px) between two checks counts as a teleport ..."
+                 },
+                 {
+                     "id":  "v2_teleport_count",
+                     "kind":  "number",
+                     "target":  "v2",
+                     "value":  3,
+                     "detail":  "... and this many teleports ..."
+                 },
+                 {
+                     "id":  "v2_teleport_window",
+                     "kind":  "number",
+                     "target":  "v2",
+                     "value":  20,
+                     "detail":  "... within this many seconds make him adapt"
+                 },
+                 {
+                     "id":  "v2_heal_frac",
+                     "kind":  "number",
+                     "target":  "v2",
+                     "value":  0.05,
+                     "detail":  "adaptive mode (2.1): the target\u0027s health rising by this share of its max counts as a heal ..."
+                 },
+                 {
+                     "id":  "v2_heal_count",
+                     "kind":  "number",
+                     "target":  "v2",
+                     "value":  3,
+                     "detail":  "... and this many heals ..."
+                 },
+                 {
+                     "id":  "v2_heal_window",
+                     "kind":  "number",
+                     "target":  "v2",
+                     "value":  30,
+                     "detail":  "... within this many seconds make him adapt"
                  }
              ]
 }

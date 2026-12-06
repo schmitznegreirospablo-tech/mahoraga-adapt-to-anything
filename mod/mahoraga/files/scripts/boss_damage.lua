@@ -30,10 +30,22 @@ function damage_received( damage, message, entity_thats_responsible, is_fatal, p
 		mh_set( me, "hurt_anim_ready", now + 30 )
 		GamePlayAnimation( me, "hurt", 5, "stand", 0 )
 	end
+	-- thorns (adaptive mode, 2.1): part of the harm goes back to whoever caused it (your Mahoraga never hurts you)
+	local thorns = mh_v2() and mh_get( me, "v2_thorns", 0 ) or 0
+	local r = entity_thats_responsible
+	if thorns > 0 and r ~= nil and r ~= 0 and r ~= me and EntityGetIsAlive( r ) and not mh2_is_mahoraga( r )
+			and not ( mh_is_summon( me ) and mh_is_ally( r, mh_player() ) ) then
+		EntityInflictDamage( r, damage * thorns, "DAMAGE_CURSE", "$damage_curse", "NONE", 0, 0, me )
+	end
 	local t = mh_damage_type( message, projectile_thats_responsible, me )
 	if t == nil then
 		print( "[mahoraga] unknown damage message: " .. tostring( message ) )
 		return
+	end
+	-- allies (adaptive mode, 2.1): something other than the player hurting him (a charmed enemy, a summon, a companion)
+	if mh_v2() and not mh_is_summon( me ) and r ~= nil and r ~= 0 and r ~= me and EntityGetIsAlive( r ) and r ~= mh_player()
+			and not EntityHasTag( r, "player_unit" ) and not mh2_is_mahoraga( r ) then
+		mh2_notice( me, { "situation:allies" }, "boss" )
 	end
 	if mh_v2() then return mh2_damage_received( me, damage, message, t, projectile_thats_responsible ) end
 	if mh_get( me, "adapted_" .. t, 0 ) == 1 or mh_get( me, "adapt_at_" .. t, 0 ) > 0 then return end

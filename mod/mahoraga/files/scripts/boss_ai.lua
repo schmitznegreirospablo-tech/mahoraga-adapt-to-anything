@@ -138,11 +138,32 @@ local beat_fields = mh_get( me, "defense_fields", 0 ) == 1        -- untag
 local beat_protections = mh_get( me, "defense_protections", 0 ) == 1   -- pierce
 local beat_evasion = mh_get( me, "defense_evasion", 0 ) == 1      -- haste
 local attack_mult = 1   -- the running attack's damage_mult (set once the attack is known, below)
+local radius_mult = mh_radius_mult( me )
+-- adaptive mode pieces (2.1): more projectiles in fans and rings, homing shots, a status effect on his hits
+local extra = v2 and mh_get( me, "v2_extra_shots", 0 ) or 0
+local function many( n ) return n > 1 and n + extra or n end
+local homing = v2 and mh_get( me, "v2_homing", 0 ) == 1
+local NO_HOMING = { hold_above = true, sweep_beam = true, spin_ring = true, ground_line = true }
+local shot_homes = true   -- false while an attack whose shape homing would break is running (set below)
+local hit_file = v2 and mh2_hit_effect_file( me ) or ""
 -- any projectile file: his own (shoot) or a spell he copied from the player (adaptive mode)
 local function shoot_file( file, sx, sy, vx, vy )
 	if beat_evasion then vx, vy = vx * W.haste_speed_mult, vy * W.haste_speed_mult end
 	local e = shoot_projectile( me, file, sx, sy, vx, vy )
 	mh_scale_projectile( e, power * attack_mult )
+	if e ~= nil and radius_mult ~= 1 then   -- adaptive mode: his blasts grow with each adaptation
+		local pc = EntityGetFirstComponentIncludingDisabled( e, "ProjectileComponent" )
+		local r = pc ~= nil and ComponentObjectGetValue2( pc, "config_explosion", "explosion_radius" ) or 0
+		if r > 0 then ComponentObjectSetValue2( pc, "config_explosion", "explosion_radius", r * radius_mult ) end
+	end
+	-- only shots that fly: blasts, the still black hole and the beam, ring and ice line keep their shape
+	if e ~= nil and homing and shot_homes and vx * vx + vy * vy > 100 * 100 then
+		EntityAddComponent2( e, "HomingComponent", { target_tag = summon and "enemy" or "player_unit", homing_targeting_coeff = 30, detect_distance = 350, homing_velocity_multiplier = 1 } )
+	end
+	if e ~= nil and hit_file ~= "" then
+		local pc = EntityGetFirstComponentIncludingDisabled( e, "ProjectileComponent" )
+		if pc ~= nil then ComponentSetValue2( pc, "damage_game_effect_entities", ( ComponentGetValue2( pc, "damage_game_effect_entities" ) or "" ) .. hit_file .. "," ) end
+	end
 	if e ~= nil and beat_fields then EntityRemoveTag( e, "projectile" ) end   -- repulsion and slowing fields look for this tag
 	if e ~= nil and beat_protections then
 		-- part of the hit also lands as curse damage, which no protection perk covers
@@ -183,6 +204,7 @@ local function shoot( pid, sx, sy, vx, vy ) return shoot_file( MAHORAGA_PROJECTI
 -- area damage dealt by script (punch, earthquake): with pierce, part of it also lands as curse damage
 local function hurt( e, amount, dtype, msg, ix, iy )
 	EntityInflictDamage( e, amount, dtype, msg, "NORMAL", ix, iy, me )
+	if hit_file ~= "" and not ( summon and mh_is_ally( e, player ) ) then LoadGameEffectEntityTo( e, hit_file ) end
 	if beat_protections then EntityInflictDamage( e, amount * W.pierce_curse_frac, "DAMAGE_CURSE", "$damage_curse", "NONE", 0, 0, me ) end
 end
 local function unlocked( a )
@@ -221,7 +243,10 @@ local function safe_for_player( a )
 end
 
 -- Adaptive mode: situations and status effects (v2/perceive.lua), and the blink/dig behaviours his pieces switched on.
-if v2 then mh2_perceive( me, px, py, tgt, summon, mh_get( me, "attack", 0 ) ~= 0 ) end
+if v2 then
+	mh2_perceive( me, px, py, tgt, summon, mh_get( me, "attack", 0 ) ~= 0 )
+	mh2_body_tick( me, summon, player )   -- regen, aura, trail, reflect (v2/body.lua)
+end
 
 -- Holy Shower keeps falling for its whole duration, alongside his other attacks.
 do
@@ -251,6 +276,7 @@ local function start_attack( pick )
 	local cd = a.cooldown_frames
 	if phase == 2 then cd = cd * B.phase2_cooldown_mult end
 	if beat_evasion then cd = cd * W.haste_cooldown_mult end
+	if v2 then cd = cd * mh_get( me, "v2_cooldown", 1 ) end   -- cooldown pieces (2.1)
 	if not summon then
 		-- the futility clock starts with his first attack since he last hurt the player; adapted to shields, every attack drains them
 		if mh_get( me, "futile_since", 0 ) == 0 then mh_set( me, "futile_since", now ) end
@@ -294,6 +320,7 @@ end
 
 local a = MAHORAGA_ATTACKS[ MAHORAGA_ATTACKS_ORDER[ cur ] ]
 attack_mult = a.damage_mult
+shot_homes = not NO_HOMING[ a.behavior ]
 local t = now - started
 local ax, ay = mh_get( me, "aim_x", px ), mh_get( me, "aim_y", py )
 local sx, sy = x, y - 26
@@ -316,9 +343,10 @@ if a.behavior == "fan_at_target" then
 		anim( a.animation )
 		local base = math.atan2( ay - sy, ax - sx )
 		local spd = MAHORAGA_PROJECTILES[ a.projectile ].speed
-		for i = 1, a.count do
+		local n = many( a.count )
+		for i = 1, n do
 			local off = 0
-			if a.count > 1 then off = ( ( i - 1 ) / ( a.count - 1 ) - 0.5 ) * math.rad( a.spread_deg ) end
+			if n > 1 then off = ( ( i - 1 ) / ( n - 1 ) - 0.5 ) * math.rad( a.spread_deg ) end
 			shoot( a.projectile, sx, sy, math.cos( base + off ) * spd, math.sin( base + off ) * spd )
 		end
 	end
@@ -363,9 +391,10 @@ elseif a.behavior == "ring" then
 		sound( a )
 		anim( a.animation )
 		local spd = MAHORAGA_PROJECTILES[ a.projectile ].speed
-		local rot = ( at / a.repeat_gap_frames ) * math.pi / a.count
-		for i = 1, a.count do
-			local ang = rot + ( i - 1 ) * math.rad( a.spread_deg ) / a.count
+		local n = many( a.count )
+		local rot = ( at / a.repeat_gap_frames ) * math.pi / n
+		for i = 1, n do
+			local ang = rot + ( i - 1 ) * math.rad( a.spread_deg ) / n
 			shoot( a.projectile, x, y - 26, math.cos( ang ) * spd, math.sin( ang ) * spd )
 		end
 	end
@@ -398,7 +427,7 @@ elseif a.behavior == "blast_at_self" then
 		local p = MAHORAGA_PROJECTILES[ a.projectile ]
 		if p.damage_type ~= "explosion" and p.damage > 0 then
 			local dtype = "DAMAGE_" .. string.upper( p.damage_type )
-			for _, e in ipairs( EntityGetInRadiusWithTag( bx, by, p.explosion_radius, "mortal" ) or {} ) do
+			for _, e in ipairs( EntityGetInRadiusWithTag( bx, by, p.explosion_radius * radius_mult, "mortal" ) or {} ) do
 				if e ~= me and not ( summon and mh_is_ally( e, player ) ) then
 					hurt( e, p.damage * power, dtype, MAHORAGA_ADAPT[ p.damage_type ].message_key, dir * 40, -30 )
 					if p.damage_type == "electricity" then LoadGameEffectEntityTo( e, "data/entities/misc/effect_electricity.xml" ) end
@@ -488,8 +517,9 @@ elseif a.behavior == "blink_strike" then
 		local p = MAHORAGA_PROJECTILES[ a.projectile ]
 		local bx, by = nx, ny - 26
 		local base = math.atan2( ay - by, ax - bx )
-		for i = 1, a.count do
-			local off = ( a.count > 1 ) and ( ( ( i - 1 ) / ( a.count - 1 ) - 0.5 ) * math.rad( a.spread_deg ) ) or 0
+		local n = many( a.count )
+		for i = 1, n do
+			local off = ( n > 1 ) and ( ( ( i - 1 ) / ( n - 1 ) - 0.5 ) * math.rad( a.spread_deg ) ) or 0
 			shoot( a.projectile, bx, by, math.cos( base + off ) * p.speed, math.sin( base + off ) * p.speed )
 		end
 	end
@@ -512,9 +542,9 @@ elseif a.behavior == "copied" then
 			end
 		end
 		if pattern == 1 then
-			fan( sx, sy, 5, 40 )
+			fan( sx, sy, many( 5 ), 40 )
 		elseif pattern == 2 then
-			for i = 1, 12 do local ang = i * math.pi / 6; shoot_file( file, sx, sy, math.cos( ang ) * spd, math.sin( ang ) * spd ) end
+			local m = many( 12 ); for i = 1, m do local ang = i * 2 * math.pi / m; shoot_file( file, sx, sy, math.cos( ang ) * spd, math.sin( ang ) * spd ) end
 		elseif pattern == 3 then
 			for i = 1, 8 do shoot_file( file, ax + Random( -120, 120 ), ay - 160, Random( -10, 10 ), spd ) end
 		else
@@ -523,7 +553,7 @@ elseif a.behavior == "copied" then
 			EntityLoad( "data/entities/particles/poof_white_appear.xml", x, y - 20 )
 			EntitySetTransform( me, nx, ny, 0, -side, 1 )
 			EntityLoad( "data/entities/particles/poof_white_appear.xml", nx, ny - 20 )
-			fan( nx, ny - 26, 3, 30 )
+			fan( nx, ny - 26, many( 3 ), 30 )
 		end
 	end
 	if at > 20 then finish() end
@@ -536,6 +566,147 @@ elseif a.behavior == "rain" then
 		mh_set( me, "rain_until", now + a.repeats * a.repeat_gap_frames )
 	end
 	if at > 10 then finish() end
+
+-- 2.1 attacks (adaptive mode, learned through attack pieces)
+elseif a.behavior == "sweep_beam" then
+	-- Wheel Ray: a beam of light from his hand sweeping 90 degrees across where the target stood
+	if at % a.repeat_gap_frames == 0 and at < a.repeats * a.repeat_gap_frames then
+		if at == 0 then sound( a ) end
+		anim( a.animation )
+		local step = at / a.repeat_gap_frames
+		local ang = math.atan2( ay - sy, ax - sx ) + math.rad( -45 + 90 * step / math.max( 1, a.repeats - 1 ) )
+		local dx, dy = math.cos( ang ), math.sin( ang )
+		for i = 1, many( a.count ) do shoot( a.projectile, sx + dx * 14 * i, sy + dy * 14 * i, dx, dy ) end
+	end
+	if at >= a.repeats * a.repeat_gap_frames then finish() end
+
+elseif a.behavior == "sky_drop" then
+	-- Sky Fall: up into the sky, then down on the target in a streak of light, bursting where he lands
+	local falling = mh_get( me, "sky_fall_at", 0 )
+	if at == 0 then
+		mh_set( me, "sky_fall_at", 0 )
+		if cdc ~= nil then ComponentSetValue2( cdc, "mVelocity", 0, -420 ) end
+		GamePlayAnimation( me, "jump_up", 10 )
+	elseif falling == 0 then
+		local vy = 0
+		if cdc ~= nil then vy = select( 2, ComponentGetValue2( cdc, "mVelocity" ) ) end
+		if ( at >= 8 and vy >= 0 ) or at >= 40 then
+			mh_set( me, "sky_fall_at", at )
+			local fx = x
+			if RaytracePlatforms( x, y - 46, x, y - 106 ) then   -- a low ceiling: he steps through space above the target
+				EntityLoad( "data/entities/particles/poof_white_appear.xml", x, y - 20 )
+				EntitySetTransform( me, ax, ay - 200 )
+				EntityLoad( "data/entities/particles/poof_white_appear.xml", ax, ay - 220 )
+				fx = ax
+			end
+			if cdc ~= nil then ComponentSetValue2( cdc, "mVelocity", math.max( -300, math.min( 300, ( ax - fx ) * 2 ) ), 520 ) end
+		end
+	else
+		if at % 3 == 0 then EntityLoad( "mods/mahoraga/files/entities/fx_sky_trail.xml", x, y - 10 ) end
+		local grounded = cdc ~= nil and ComponentGetValue2( cdc, "is_on_ground" )
+		if ( grounded and at > falling + 4 ) or at > 120 then
+			sound( a )
+			anim( a.animation )
+			shoot( a.projectile, x, y - 2, 0, 0 )
+			GameScreenshake( 60, x, y )
+			mh_set( me, "sky_fall_at", 0 )
+			finish()
+		end
+	end
+
+elseif a.behavior == "spin_ring" then
+	-- Spinning Cut: blades whirl around him on two rings, hitting everything close
+	if at % a.repeat_gap_frames == 0 and at < a.repeats * a.repeat_gap_frames then
+		sound( a )
+		anim( a.animation )
+		local n = many( a.count )
+		local spd = MAHORAGA_PROJECTILES[ a.projectile ].speed
+		for i = 1, n do
+			local ang = at * 0.15 + ( i - 1 ) * 2 * math.pi / n
+			local r = ( i % 2 == 0 ) and 55 or 30
+			shoot( a.projectile, x + math.cos( ang ) * r, y - 20 + math.sin( ang ) * r, -math.sin( ang ) * spd, math.cos( ang ) * spd )
+		end
+	end
+	if at >= a.repeats * a.repeat_gap_frames then finish() end
+
+elseif a.behavior == "chain_pull" then
+	-- Wheel Chain: a hook flies at the target on a golden chain; if it reaches the target, the chain drags it to him
+	local hook = mh_get( me, "chain_hook", 0 )
+	if at == 0 then
+		sound( a )
+		anim( a.animation )
+		local p = MAHORAGA_PROJECTILES[ a.projectile ]
+		local ang = math.atan2( ay - sy, ax - sx )
+		hook = shoot( a.projectile, sx, sy, math.cos( ang ) * p.speed, math.sin( ang ) * p.speed ) or 0
+		mh_set( me, "chain_hook", hook )
+		mh_set( me, "chain_hx", sx )
+		mh_set( me, "chain_hy", sy )
+	end
+	local hx, hy = mh_get( me, "chain_hx", sx ), mh_get( me, "chain_hy", sy )
+	local alive = hook ~= 0 and EntityGetIsAlive( hook )
+	if alive then
+		hx, hy = EntityGetTransform( hook )
+		mh_set( me, "chain_hx", hx )
+		mh_set( me, "chain_hy", hy )
+		local d = math.sqrt( ( hx - sx ) ^ 2 + ( hy - sy ) ^ 2 ) + 0.01
+		for s = 10, d, 10 do EntityLoad( "mods/mahoraga/files/entities/fx_chain_link.xml", sx + ( hx - sx ) * s / d, sy + ( hy - sy ) * s / d ) end
+	end
+	-- the hook dies on whatever it hits: if that was the target (or it is right there), pull
+	local victim = tgt
+	local caught = false
+	if victim ~= nil and victim ~= 0 and EntityGetIsAlive( victim ) and not ( summon and mh_is_ally( victim, player ) ) then
+		local vx, vy = EntityGetTransform( victim )
+		caught = ( vx - hx ) ^ 2 + ( vy - 6 - hy ) ^ 2 < ( alive and 14 or 24 ) ^ 2
+		if caught then
+			local vd = math.sqrt( ( x - vx ) ^ 2 + ( y - vy ) ^ 2 ) + 0.01
+			local vcd = EntityGetFirstComponent( victim, "CharacterDataComponent" )
+			if vcd ~= nil then ComponentSetValue2( vcd, "mVelocity", ( x - vx ) / vd * 380, ( y - vy ) / vd * 380 - 60 ) end
+		end
+	end
+	if caught or not alive or at >= 40 then
+		if alive then EntityKill( hook ) end
+		mh_set( me, "chain_hook", 0 )
+		finish()
+	end
+
+elseif a.behavior == "ground_line" then
+	-- Ice Lances: spikes of ice burst from the floor one after another, from him to the target
+	local n = many( a.count )
+	if at % a.repeat_gap_frames == 0 and at < n * a.repeat_gap_frames then
+		local i = at / a.repeat_gap_frames + 1
+		if i == 1 then sound( a ); anim( a.animation ) end
+		local dir = ( ax < x ) and -1 or 1
+		local dist = math.min( a.range_max, math.abs( ax - x ) + 30 )
+		local lx = x + dir * i * dist / n
+		local hit, _, hy = RaytracePlatforms( lx, y - 20, lx, y + 60 )
+		local fy = hit and hy or y
+		shoot( a.projectile, lx, fy + 4, 0, -MAHORAGA_PROJECTILES[ a.projectile ].speed )
+		for _, e in ipairs( EntityGetInRadiusWithTag( lx, fy - 16, 14, "mortal" ) or {} ) do
+			if e ~= me and not mh2_is_mahoraga( e ) and not ( summon and mh_is_ally( e, player ) ) then
+				local c = GetGameEffectLoadTo( e, "FROZEN", false )
+				if c ~= nil then ComponentSetValue2( c, "frames", 30 ) end
+			end
+		end
+	end
+	if at >= n * a.repeat_gap_frames then finish() end
+
+elseif a.behavior == "seal_strike" then
+	-- Sealed Wound: a close blow that leaves a curse mark; what bears it can't heal for a while
+	if at == 0 then
+		sound( a )
+		anim( a.animation )
+		local dir = ( ax < x ) and -1 or 1
+		for _, e in ipairs( EntityGetInRadiusWithTag( x + dir * 25, y - 20, 35, "mortal" ) or {} ) do
+			if e ~= me and not mh2_is_mahoraga( e ) and not ( summon and mh_is_ally( e, player ) ) then
+				hurt( e, 1.2 * power, "DAMAGE_CURSE", "$damage_curse", dir * 30, -20 )
+				local c = GetGameEffectLoadTo( e, "NO_HEAL", false )
+				if c ~= nil then ComponentSetValue2( c, "frames", 480 ) end
+				local ex, ey = EntityGetTransform( e )
+				EntityLoad( "mods/mahoraga/files/entities/fx_seal.xml", ex, ey - 12 )
+			end
+		end
+	end
+	if at > 14 then finish() end
 else
 	finish()
 end

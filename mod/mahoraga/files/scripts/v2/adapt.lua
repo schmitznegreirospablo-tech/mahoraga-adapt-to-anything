@@ -1,19 +1,29 @@
--- Adaptive mode (2.0): noticing a problem starts its timer; when the timer ends the row's pieces (v2/pieces.lua) are
--- applied, its message is shown and Mahoraga heals fully (mh_wheel_turn). Works for the boss, the summon and the player.
--- Entity vars: v2_pending = "key=frame" lines, v2_done = ";key;key;".
+-- Adaptive mode (2.0, staged in 2.1): noticing a problem starts the wheel. It turns once every v2_spin_seconds, as
+-- many times as the row's spins: each turn but the last heals Mahoraga a share of his health (mh2_spin), and the last
+-- applies the row's pieces (v2/pieces.lua), shows its message and heals him fully (mh_wheel_turn). Works for the
+-- boss, the summon and the player (whose turns don't heal).
+-- Entity vars: v2_pending = "key=frame,left" lines (frame of the next turn, turns left), v2_done = ";key;key;".
 dofile_once("mods/mahoraga/files/scripts/v2/keys.lua")
 dofile_once("mods/mahoraga/files/scripts/v2/pieces.lua")
 
 function mh2_pending_encode( t )
 	local lines = {}
-	for k, f in pairs( t ) do table.insert( lines, k .. "=" .. tostring( f ) ) end
+	for k, p in pairs( t ) do table.insert( lines, k .. "=" .. tostring( p.at ) .. "," .. tostring( p.left ) ) end
 	return table.concat( lines, "\n" )
 end
 
+-- a line from 2.0 ("key=frame") is its last turn
 function mh2_pending_decode( s )
 	local t = {}
-	for k, f in string.gmatch( s or "", "([^\n=]+)=([^\n]+)" ) do t[ k ] = tonumber( f ) end
+	for k, v in string.gmatch( s or "", "([^\n=]+)=([^\n]+)" ) do
+		local at, left = string.match( v, "^([^,]+),?(.*)$" )
+		t[ k ] = { at = tonumber( at ), left = tonumber( left ) or 1 }
+	end
 	return t
+end
+
+function mh2_spin_frames( e )
+	return math.floor( MAHORAGA_WORLD.v2_spin_seconds * 60 * mh_adapt_time_factor( e ) )
 end
 
 function mh2_has( e, key )
@@ -31,9 +41,10 @@ function mh2_notice( e, keys, who )
 	if key == nil or mh2_has( e, key ) then return false end
 	if who == "player" and #row.player_pieces == 0 then return false end
 	local pending = mh2_pending_decode( mh_get_str( e, "v2_pending", "" ) )
-	if pending[ key ] ~= nil then return false end
+	-- one wheel: while it turns for one problem, others are ignored (a problem that keeps happening is noticed again)
+	if next( pending ) ~= nil then return false end
 	local now = GameGetFrameNum()
-	pending[ key ] = now + math.floor( row.adapt_seconds * 60 * mh_adapt_time_factor( e ) )
+	pending[ key ] = { at = now + mh2_spin_frames( e ), left = row.spins }
 	mh_set_str( e, "v2_pending", mh2_pending_encode( pending ) )
 	mh_set( e, "wheel_spin", now )
 	GamePrint( owner( who ) .. " wheel begins to turn: " .. row.name .. "..." )
@@ -61,25 +72,55 @@ function mh2_apply( e, key, who )
 		return
 	end
 	MH2_PIECES.copy( e, "", who, key )   -- harm that came from a player's spell: he also learns the spell (v2/pieces.lua)
-	mh_wheel_turn( e )
+	local count = mh_wheel_turn( e )
 	local who_name = ( who == "summon" ) and "Your Mahoraga" or "Mahoraga"
-	GamePrint( row.message .. ( who == "summon" and " (your Mahoraga)" or "" ) )
+	local grown = string.format( " Health, damage and blasts up (x%.1f).", MAHORAGA_BOSS.mahoraga.v2_hp_mult ^ count )
+	GamePrint( row.message .. grown .. ( who == "summon" and " (your Mahoraga)" or "" ) )
 	for _, p in ipairs( pieces ) do
 		local a = p.id == "attack" and MAHORAGA_ATTACKS[ p.arg ]
 		if a then GamePrintImportant( who_name .. " learns " .. a.name, "Adapted to " .. row.name .. ", the wheel grants a new technique." ) end
 	end
 end
 
--- Applies every adaptation whose timer is over.
+-- One turn of the wheel before the last (n of total): its sound, and Mahoraga heals v2_spin_heal of his max HP.
+function mh2_spin( e, key, who, n, total )
+	local x, y = EntityGetTransform( e )
+	GamePlaySound( "data/audio/Desktop/animals.bank", "animals/statue/appear", x, y )
+	mh_set( e, "wheel_spin", GameGetFrameNum() )
+	local _, row = mh2_resolve( { key } )
+	GamePrint( owner( who ) .. " wheel turns (" .. n .. "/" .. total .. "): " .. ( row and row.name or key ) .. "..." )
+	if who == "player" then return end
+	local dmc = EntityGetFirstComponent( e, "DamageModelComponent" )
+	if dmc == nil then return end
+	local max_hp = ComponentGetValue2( dmc, "max_hp" )
+	ComponentSetValue2( dmc, "hp", math.min( max_hp, ComponentGetValue2( dmc, "hp" ) + max_hp * MAHORAGA_WORLD.v2_spin_heal ) )
+end
+
+-- Turns the wheel for every adaptation whose next turn is due; the last turn adapts.
 function mh2_tick( e, who )
 	local s = mh_get_str( e, "v2_pending", "" )
 	if s == "" then return end
 	local pending, now, due = mh2_pending_decode( s ), GameGetFrameNum(), {}
-	for k, f in pairs( pending ) do if now >= f then table.insert( due, k ) end end
+	for k, p in pairs( pending ) do if now >= p.at then table.insert( due, k ) end end
 	if #due == 0 then return end
-	for _, k in ipairs( due ) do pending[ k ] = nil end
+	local spins, finished = {}, {}
+	for _, k in ipairs( due ) do
+		local p = pending[ k ]
+		if p.left > 1 then
+			p.left, p.at = p.left - 1, p.at + mh2_spin_frames( e )
+			table.insert( spins, { k, p.left } )
+		else
+			pending[ k ] = nil
+			table.insert( finished, k )
+		end
+	end
 	mh_set_str( e, "v2_pending", mh2_pending_encode( pending ) )
-	for _, k in ipairs( due ) do mh2_apply( e, k, who ) end
+	for _, s_ in ipairs( spins ) do
+		local _, row = mh2_resolve( { s_[1] } )
+		local total = row and row.spins or s_[2] + 1
+		mh2_spin( e, s_[1], who, total - s_[2], total )
+	end
+	for _, k in ipairs( finished ) do mh2_apply( e, k, who ) end
 end
 
 function mh2_pending_count( e )

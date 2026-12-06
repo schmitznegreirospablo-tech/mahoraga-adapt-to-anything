@@ -2,7 +2,7 @@
 -- or an automatic answer when nothing in the sheet fits. Pure Lua: no game calls, so tests/keys_test.lua runs it.
 dofile_once("mods/mahoraga/files/generated/adapt_v2_data.lua")
 
-local function clean( s ) return ( s:gsub( "[\n=]", "" ) ) end   -- keys live in "key=frame" lines (v2/adapt.lua)
+local function clean( s ) return ( s:gsub( "[\n=]", "" ) ) end   -- keys live in "key=frame,left" lines (v2/adapt.lua)
 
 function mh2_damage_keys( message, projectile_file, dtype )
 	if message == "$damage_drowning" then return { "damage:drowning" } end
@@ -23,14 +23,14 @@ function mh2_fallback( key )
 	if a ~= nil then
 		local pieces = { { id = "immune", arg = a.field } }
 		return key, { name = a.display_name, message = "Mahoraga's body hardens against " .. a.display_name .. ".",
-			pieces = pieces, player_pieces = pieces, adapt_seconds = a.adapt_seconds }
+			pieces = pieces, player_pieces = pieces, spins = MAHORAGA_WORLD.v2_fallback_spins }
 	end
 	local effect = string.match( key, "^effect:(.+)$" )
 	if effect ~= nil then
 		local pieces = { { id = "immune_effect", arg = effect } }
 		local name = string.lower( effect ):gsub( "_", " " )
 		return key, { name = name, message = "Mahoraga shakes off " .. name .. ", and it won't take hold again.",
-			pieces = pieces, player_pieces = pieces, adapt_seconds = MAHORAGA_WORLD.v2_effect_seconds }
+			pieces = pieces, player_pieces = pieces, spins = MAHORAGA_WORLD.v2_fallback_spins }
 	end
 	return nil
 end

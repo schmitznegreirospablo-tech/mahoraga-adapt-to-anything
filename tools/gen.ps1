@@ -42,7 +42,7 @@ foreach ($a in $S.attacks.rows) { if ($projIds -notcontains $a.projectile) { $pr
 $perkIds = $S.perks.rows | ForEach-Object { $_.id }
 foreach ($b in $S.boss.rows) { foreach ($rp in ($b.reward_perk -split ',')) { if ($perkIds -notcontains $rp) { $problems.Add("boss/$($b.id): reward_perk '$rp' not in perks") } } }
 foreach ($p in $S.perks.rows) { if ($p.adaptation_source -ne 'adaptation.player') { $problems.Add("perks/$($p.id): adaptation_source must be adaptation.player") } }
-$behaviors = 'fan_at_target','leap_then_blast','dash_digging','ring','lob_at_target','blast_at_self','rain','cut_storm','hold_above','earthquake','blink_strike','copied'
+$behaviors = 'fan_at_target','leap_then_blast','dash_digging','ring','lob_at_target','blast_at_self','rain','cut_storm','hold_above','earthquake','blink_strike','copied','sweep_beam','sky_drop','spin_ring','chain_pull','ground_line','seal_strike'
 foreach ($a in $S.attacks.rows) { if ($behaviors -notcontains $a.behavior) { $problems.Add("attacks/$($a.id): behavior '$($a.behavior)' has no implementation") } }
 $animNames = $bossAnims | ForEach-Object { $_[0] }
 foreach ($a in $S.attacks.rows) { if ($animNames -notcontains $a.animation) { $problems.Add("attacks/$($a.id): animation '$($a.animation)' is not in the boss sprite") } }
@@ -52,7 +52,7 @@ $defenseIds = $S.defenses.rows | ForEach-Object { $_.id }
 foreach ($a in $S.attacks.rows) {
   if (-not $a.unlock) { continue }
   if ($a.unlock -like 'defense:*') { if ($defenseIds -notcontains $a.unlock.Substring(8)) { $problems.Add("attacks/$($a.id): unlock '$($a.unlock)' is not a defense") } }
-  elseif ($adaptTypes -notcontains $a.unlock) { $problems.Add("attacks/$($a.id): unlock '$($a.unlock)' is not an adaptation type") }
+  elseif ($a.unlock -ne 'piece' -and $adaptTypes -notcontains $a.unlock) { $problems.Add("attacks/$($a.id): unlock '$($a.unlock)' is not an adaptation type") }
 }
 $counters = 'untag','break_shield','pierce','sense','haste'
 foreach ($d in $S.defenses.rows) { if ($counters -notcontains $d.counter) { $problems.Add("defenses/$($d.id): counter '$($d.counter)' has no implementation") } }
@@ -76,7 +76,7 @@ foreach ($p in $S.perks.rows) { CheckFile "perks/$($p.id)" $p.ui_icon; CheckFile
 foreach ($d in $S.dogs.rows) { CheckFile "dogs/$($d.id)" $d.sprite }
 foreach ($w in $S.world.rows) { if ($w.kind -eq 'pixel_scene') { CheckFile "world/$($w.id)" $w.target } }
 # adaptive mode (2.0): keys, pieces and their arguments, checked against the game's own perks and status effects
-$pieceIds = 'immune','immune_material','immune_effect','enemy_perk','player_perk','speed','jump','fly','heavy','dig','blink_chase','gills','shields','strip_protection','counter','attack','copy'
+$pieceIds = 'immune','immune_material','immune_effect','enemy_perk','player_perk','speed','jump','fly','heavy','dig','blink_chase','gills','shields','strip_protection','counter','attack','copy','regen','thorns','aura','cooldown','extra_shots','grow','trail','reflect','homing','hit_effect'
 function ParsePieces($s) {
   foreach ($part in ($s -split ';')) {
     if (-not $part) { continue }
@@ -93,17 +93,19 @@ $effects = @{}
 foreach ($f in Get-ChildItem (Join-Path $root 'vanilla\data\entities\misc') -Recurse -Filter '*.xml') {
   foreach ($m in [regex]::Matches((Get-Content $f.FullName -Raw), 'effect="([A-Z_]+)"')) { $effects[$m.Groups[1].Value] = $true }
 }
+$materials = @{}
+foreach ($m in [regex]::Matches((Get-Content (Join-Path $root 'vanilla\data\materials.xml') -Raw), '<(?:CellData|CellDataChild)[^>]*?\sname="([a-z0-9_]+)"')) { $materials[$m.Groups[1].Value] = $true }
 $seenKeys = @{}
 foreach ($r in $S.adaptations_v2.rows) {
   $o = "adaptations_v2/$($r.key)"
   if ($seenKeys[$r.key]) { $problems.Add("${o}: duplicate key") }; $seenKeys[$r.key] = $true
-  if (-not ($r.adapt_seconds -gt 0)) { $problems.Add("${o}: adapt_seconds must be above 0") }
+  if (-not ($r.spins -is [int] -or $r.spins -is [long]) -or $r.spins -lt 1 -or $r.spins -gt 6) { $problems.Add("${o}: spins must be a whole number from 1 to 6") }
   if ($r.key -match '^damage:projectile:(.+)$') { CheckFile $o $Matches[1] }
   elseif ($r.key -match '^damage:material:[a-z0-9_]+$') { }
   elseif ($r.key -match '^damage:(.+)$') { if ($adaptTypes -notcontains $Matches[1]) { $problems.Add("${o}: '$($Matches[1])' is not an adaptation type") } }
   elseif ($r.key -match '^effect:(.+)$') { if (-not $effects[$Matches[1]]) { $problems.Add("${o}: '$($Matches[1])' is not a status effect of the game") } }
   elseif ($r.key -match '^defense:(.+)$') { if ($defenseIds -notcontains $Matches[1]) { $problems.Add("${o}: '$($Matches[1])' is not a defense") } }
-  elseif ($r.key -notmatch '^situation:(flee|stuck|immune_target)$') { $problems.Add("${o}: unknown kind of key") }
+  elseif ($r.key -notmatch '^situation:(flee|stuck|immune_target|above|allies|teleport|healing)$') { $problems.Add("${o}: unknown kind of key") }
   foreach ($pc in @(ParsePieces $r.pieces) + @(ParsePieces $r.player_pieces)) {
     $a = $pc.arg
     switch ($pc.id) {
@@ -114,7 +116,10 @@ foreach ($r in $S.adaptations_v2.rows) {
       'player_perk' { if (-not $vanillaPerks.ContainsKey($a)) { $problems.Add("${o}: player_perk '$a' is not a perk of the game") } }
       'counter' { if (@('untag','break_shield','pierce','haste') -notcontains $a) { $problems.Add("${o}: counter '$a' unknown") } }
       'attack' { if ($attackIds -notcontains $a) { $problems.Add("${o}: attack '$a' not in attacks") } }
-      { $_ -in 'speed','jump','blink_chase' } { $num = 0.0; if (-not [double]::TryParse($a, [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$num)) { $problems.Add("${o}: $($pc.id) needs a number") } }
+      'aura' { if (@('fire','freeze','electric','poison') -notcontains $a) { $problems.Add("${o}: aura '$a' unknown (fire, freeze, electric, poison)") } }
+      'hit_effect' { if (-not (Test-Path (Join-Path $root ('vanilla\data\entities\misc\effect_' + $a.ToLower() + '.xml')))) { $problems.Add("${o}: hit_effect '$a' has no data/entities/misc/effect_<name>.xml") } }
+      'trail' { if (-not $materials[$a]) { $problems.Add("${o}: trail '$a' is not a material of the game") } }
+      { $_ -in 'speed','jump','blink_chase','regen','thorns','cooldown','extra_shots','grow','reflect' } { $num = 0.0; if (-not [double]::TryParse($a, [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$num)) { $problems.Add("${o}: $($pc.id) needs a number") } }
       default { if ($pieceIds -notcontains $pc.id) { $problems.Add("${o}: piece '$($pc.id)' has no implementation") } }
     }
   }
@@ -161,7 +166,7 @@ Write-Out (Join-Path $gen 'world_data.lua') ($hdr + ($wl -join "`n"))
 function LuaPieces($s) { '{ ' + ((@(ParsePieces $s) | ForEach-Object { "{ id = $(LuaVal $_.id), arg = $(LuaVal $_.arg) }" }) -join ', ') + ' }' }
 $v2 = @('MAHORAGA_V2 = {')
 foreach ($r in $S.adaptations_v2.rows) {
-  $v2 += "  [$(LuaVal $r.key)] = { name = $(LuaVal $r.name), message = $(LuaVal $r.message), pieces = $(LuaPieces $r.pieces), player_pieces = $(LuaPieces $r.player_pieces), adapt_seconds = $(LuaVal $r.adapt_seconds) },"
+  $v2 += "  [$(LuaVal $r.key)] = { name = $(LuaVal $r.name), message = $(LuaVal $r.message), pieces = $(LuaPieces $r.pieces), player_pieces = $(LuaPieces $r.player_pieces), spins = $(LuaVal $r.spins) },"
 }
 $v2 += '}'
 $v2 += 'MAHORAGA_V2_PIECE_IDS = { ' + (($pieceIds | ForEach-Object { LuaVal $_ }) -join ', ') + ' }'

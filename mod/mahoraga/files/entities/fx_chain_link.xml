@@ -1,0 +1,5 @@
+<!-- Wheel Chain: one link of the chain between Mahoraga and the hook, redrawn every frame (2.1) -->
+<Entity name="mahoraga_chain_link" tags="mahoraga_effect">
+	<SpriteComponent image_file="mods/mahoraga/files/gfx/chain.png" offset_x="4" offset_y="4" z_index="-40" alpha="1" />
+	<LifetimeComponent lifetime="2" />
+</Entity>

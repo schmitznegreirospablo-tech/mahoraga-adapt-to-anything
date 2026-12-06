@@ -1,6 +1,6 @@
 ===============================================================================
                             HOW MAHORAGA WORKS
-              Mahoraga: Adapt to Anything - a Noita mod (v2.0.0) 
+              Mahoraga: Adapt to Anything - a Noita mod (v2.1.0) 
 ===============================================================================
 
 This guide explains everything the boss can do. It covers how his adaptation
@@ -9,7 +9,8 @@ and for anyone who wants to suggest changes, so no programming knowledge is
 needed.
 
 Sections 2 to 5 describe the CLASSIC adaptation style. Section 9 describes the
-ADAPTIVE style (2.0, the default) and the summoning treasure.
+ADAPTIVE style (2.0, the default) and the summoning treasure; section 10 what
+2.1 changed in Adaptive mode.
 
 All numbers are the DEFAULT values, at 0% on every balance slider. They are for
 the ARENA Mahoraga BEFORE he has adapted to anything.
@@ -27,7 +28,8 @@ CONTENTS
   7. The rewards
   8. Other parts of the mod
   9. Version 2.0: Adaptive mode and the summoning treasure
- 10. Known gaps and open questions
+ 10. Version 2.1: the wheel turns (Adaptive mode)
+ 11. Known gaps and open questions
 
 
 ===============================================================================
@@ -191,7 +193,7 @@ CURSED WHEEL  [defense: protections]
   Protections/immunities .... half of every attack's damage is added again as
                               CURSE damage, which no protection perk blocks;
                               he also learns Cursed Wheel
-  Invisibility .............. heal and x1.5 only (see section 9)
+  Invisibility .............. heal and x1.5 only (see section 11)
   Your evasion .............. cooldowns x0.7, projectiles 30% faster;
                               he also learns Phantom Step
 
@@ -622,16 +624,17 @@ WHAT CHANGES IN ADAPTIVE MODE
     Your defenses ... as in Classic, each with a real answer.
 
   THE LIST
-    83 hand-written adaptations. Anything else gets an automatic answer:
-    immunity to that kind of damage or that effect.
+    83 hand-written adaptations (123 since 2.1, section 10). Anything else
+    gets an automatic answer: immunity to that kind of damage or that effect.
 
   WHAT THE ANSWERS ARE MADE OF
     Immunities, perks the game lets monsters have, body changes (speed,
     jumps, gills, weight, digging), attack changes and new attacks.
 
-  NO GROWTH
-    No x1.5, so his health and damage never grow. Every adaptation still
-    heals him fully. His answers are the danger.
+  NO GROWTH (2.0)
+    No x1.5, so his health and damage never grew. Every adaptation heals him
+    fully. His answers are the danger. 2.1 brings back a small x1.1
+    (section 10).
 
   HE COPIES YOUR SPELLS
     A spell of yours that made him adapt joins his arsenal, but he never
@@ -642,9 +645,10 @@ WHAT CHANGES IN ADAPTIVE MODE
         copied.
 
   TIMING
-    Like Classic: he notices a harm at 0.5% of his max health of it, then
-    waits the adapt time of its row. The Adaptation time slider still
-    applies.
+    He notices a harm at 0.5% of his max health of it, then the wheel
+    turns. In 2.0 he waited the adapt time of its row; since 2.1 it is a
+    number of turns that heal him (section 10). The Adaptation time slider
+    still applies.
 
   YOUR ADAPT TO ANYTHING PERK
     - Immune at once when the timer ends (no 50/25% steps).
@@ -669,7 +673,96 @@ WHERE TO CHANGE ADAPTIVE MODE
 
 
 ===============================================================================
- 10. KNOWN GAPS AND OPEN QUESTIONS (GOOD TOPICS FOR FEEDBACK)
+ 10. VERSION 2.1: THE WHEEL TURNS (ADAPTIVE MODE)
+===============================================================================
+
+Everything here is Adaptive mode only. Classic is unchanged.
+
+ADAPTING IN TURNS OF THE WHEEL
+  Turns ............ each adaptation needs 1 to 6 turns of the wheel (harder
+                     things need more), one every 2 seconds. The Adaptation
+                     time slider scales that.
+  Each turn ........ the wheel's sound, a message ("Mahoraga's wheel turns
+  but the last       (2/4): fire...") and he HEALS 50% OF HIS MAX HEALTH,
+                     never above the max.
+  The last turn .... he adapts and heals fully, as before.
+  One at a time .... while the wheel turns for one problem he ignores
+                     new ones; a problem that keeps happening is noticed
+                     again once the wheel is free.
+  Your perk ........ your wheel turns the same way, but your turns don't
+                     heal you.
+  From 2.0 ......... the old times became turns, one every 2 s (a 5 s
+                     adaptation is now 3 turns).
+
+GROWTH IS BACK, BUT SMALL
+  Each finished adaptation: x1.1 health, x1.1 damage and x1.1 blast radius
+  of all his attacks (copied spells too). 10 adaptations make about x2.6,
+  20 about x6.7. Your summoned Mahoraga grows the same way.
+
+NEW CHANGES TO HIS BODY
+  Regeneration ....... heals a share of his max health every second
+                       (at most 2%/s)
+  Thorns ............. sends part of the damage he takes back to whoever
+                       caused it (at most 50%)
+  Auras .............. fire, frost, lightning or poison around him (50 px)
+  Faster attacks ..... shorter waits between attacks (never under half)
+  More projectiles ... fans and rings gain projectiles (at most +4)
+  Growing ............ he gets bigger (at most x1.6)
+  Trails ............. leaves a material where he walks (fire, gas...)
+  Reflection ......... chance to send nearby projectiles back (at most 60%)
+  Homing ............. his projectiles follow their target
+  Wounding hits ...... his hits carry a status effect (wet, poison)
+  Your summoned Mahoraga never turns auras, thorns or wounding hits on you,
+  and leaves no trails.
+
+40 NEW ADAPTATIONS (123 IN ALL)
+  21 spells ..... magic missiles, large missiles, concentrated light,
+                  thunder, flamethrower, firebombs, nukes, pipe bombs, mines,
+                  spitter bolts, buckshot, spiral shots, omega saw blades,
+                  holy lances, bouncing orbs, blood tentacles, glitter bombs,
+                  bubbles, giant black holes, fire swarms, wasps
+  7 effects ..... burning, inner fire, inner ice, levitation, berserk,
+                  being soaked, gas
+  8 materials ... freezing vapour, toxic gas, toxic ice and glass, acid
+                  glass, toxic gold, cursed green rock, healing gas
+  4 situations:
+    You stay above him .. more than 80 px above him for 4 s:
+                          learns Sky Fall, jumps higher
+    Your allies ......... something other than you hurts him:
+                          learns Spinning Cut, grows thorns
+    You teleport ........ a jump of more than 120 px, 3 times in 20 s:
+                          learns Wheel Chain, steps through space after you
+    You heal ............ your health rises by 5% of its max, 3 times in
+                          30 s: learns Sealed Wound, regenerates
+
+6 NEW ATTACKS
+  Wheel Ray ...... (lasers, concentrated light) a beam of light from his
+                   hand sweeps 90 degrees across where you stood
+  Sky Fall ....... (you staying above him) he leaps into the sky, or steps
+                   through space under a low ceiling, and crashes down on
+                   you with a blast
+  Spinning Cut ... (your allies) blades whirl around him on two rings
+  Wheel Chain .... (your teleports) a hook on a golden chain flies at you
+                   and drags you to him
+  Ice Lances ..... (ice, iceballs) lances of ice burst from the floor in a
+                   line toward you, freezing for a moment
+  Sealed Wound ... (your healing) a close blow that leaves a curse seal:
+                   you can't heal for 8 s
+
+WHERE TO CHANGE 2.1
+  Turns per adaptation ...... spins column, sheets/adaptations_v2.json
+  Seconds and heal per turn . sheets/world.json: v2_spin_seconds,
+                              v2_spin_heal
+  Growth per adaptation ..... sheets/boss.json: v2_hp_mult,
+                              v2_damage_mult, v2_radius_mult
+  Caps, auras, situations ... sheets/world.json: v2_cap_*, v2_aura_radius,
+                              v2_above_*, v2_teleport_*, v2_heal_*
+  The new attacks ........... sheets/attacks.json, sheets/projectiles.json
+  The body changes (code) ... mod/mahoraga/files/scripts/v2/body.lua
+
+
+===============================================================================
+ 11. KNOWN GAPS AND OPEN QUESTIONS (GOOD TOPICS FOR FEEDBACK)
 ===============================================================================
 
   * INVISIBILITY COUNTER

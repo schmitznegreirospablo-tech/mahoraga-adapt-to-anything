@@ -1,0 +1,5 @@
+<!-- Sealed Wound: the curse mark left on what he struck; it can't heal while the mark lasts (2.1) -->
+<Entity name="mahoraga_seal" tags="mahoraga_effect">
+	<SpriteComponent image_file="mods/mahoraga/files/gfx/seal.png" offset_x="8" offset_y="8" additive="1" emissive="1" z_index="-60" alpha="1" />
+	<LifetimeComponent lifetime="90" fade_sprites="1" />
+</Entity>
